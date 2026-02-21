@@ -51,7 +51,7 @@ class EventForm(forms.ModelForm):
     class Meta:
         model = Event
         fields = '__all__'
-        exclude = ['initial_seats', 'organizer']
+        exclude = ['initial_seats', 'organizer', 'event_status', 'cancelled_reason', 'cancelled_at', 'host_updated_at']
 
 
         widgets = {

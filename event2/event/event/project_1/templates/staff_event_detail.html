@@ -220,6 +220,24 @@
                 </p>
             {% endif %}
 
+                {% if event_det.event_status == "cancelled" %}
+                    <div class="alert alert-danger py-2">This event is cancelled.</div>
+                    {% if event_det.cancelled_reason %}
+                        <p class="small text-muted mb-2"><strong>Reason:</strong> {{ event_det.cancelled_reason }}</p>
+                    {% endif %}
+                {% endif %}
+
+                {% if event_det.event_status == "active" %}
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{% url 'app_1:host_edit_event' event_det.id %}" class="btn btn-outline-primary btn-sm">Edit Event</a>
+                    </div>
+                    <form method="post" action="{% url 'app_1:host_cancel_event' event_det.id %}" class="mt-3">
+                        {% csrf_token %}
+                        <label class="form-label">Cancellation Reason</label>
+                        <textarea name="cancel_reason" rows="2" class="form-control form-control-sm mb-2" placeholder="Reason shown to attendees" required></textarea>
+                        <button type="submit" class="btn btn-danger btn-sm">Cancel Event</button>
+                    </form>
+                {% endif %}
 
             </div>
         </div>

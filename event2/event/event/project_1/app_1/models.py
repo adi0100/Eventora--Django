@@ -53,6 +53,12 @@ BOOKING_STATUS = [
     ("cancel_pending", "Cancellation Pending"),
     ("cancelled", "Cancelled"),
     ("cancel_rejected", "Cancellation Rejected"),
+    ("event_cancelled_by_host", "Event Cancelled by Host"),
+]
+
+EVENT_STATUS = [
+    ("active", "Active"),
+    ("cancelled", "Cancelled"),
 ]
 
 
@@ -77,6 +83,10 @@ class Event(models.Model):
         max_length=10,
         choices=BOOKING_TYPE
     )
+    event_status = models.CharField(max_length=20, choices=EVENT_STATUS, default="active")
+    cancelled_reason = models.TextField(blank=True, null=True)
+    cancelled_at = models.DateTimeField(blank=True, null=True)
+    host_updated_at = models.DateTimeField(blank=True, null=True)
     cancellation_available = models.BooleanField(default=False)
     cancellation_guidelines = models.TextField(blank=True, null=True)
 
@@ -171,7 +181,7 @@ class Booking(models.Model):
     quantity = models.PositiveIntegerField()
     price_per_ticket = models.DecimalField(max_digits=8, decimal_places=2)
     total_amount = models.DecimalField(max_digits=10, decimal_places=2)
-    status = models.CharField(max_length=20, choices=BOOKING_STATUS, default="confirmed")
+    status = models.CharField(max_length=30, choices=BOOKING_STATUS, default="confirmed")
     cancellation_requested_at = models.DateTimeField(blank=True, null=True)
     cancellation_user_reason = models.TextField(blank=True, null=True)
     cancellation_host_reason = models.TextField(blank=True, null=True)
@@ -180,6 +190,30 @@ class Booking(models.Model):
 
     def __str__(self):
         return f"{self.user.username} → {self.event.title} (₹{self.total_amount})"
+
+
+class Notification(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notifications",
+    )
+    event = models.ForeignKey(
+        Event,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="notifications",
+    )
+    message = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.message[:40]}"
 
 
 class SearchHistory(models.Model):

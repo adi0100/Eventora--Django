@@ -69,6 +69,12 @@
         <a href="{% url 'app_1:completed_events' %}">
             <i class="bi bi-check-square"></i> Completed Events
         </a>
+        <a href="{% url 'app_1:user_notifications' %}">
+            <i class="bi bi-bell"></i> Notifications
+            {% if unread_notifications %}
+                <span class="badge bg-danger ms-auto">{{ unread_notifications }}</span>
+            {% endif %}
+        </a>
     </div>
 
 <div class="profile-card">

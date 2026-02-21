@@ -3,7 +3,7 @@ from django.http import HttpResponse
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import authenticate, login,logout
 from .forms import EventForm,EventCategoryForm,CustomUserCreationForm
-from .models import StaffRequest,Event,EventCategory,Booking,SearchHistory
+from .models import StaffRequest,Event,EventCategory,Booking,SearchHistory,Notification
 from django.contrib import messages
 from django.utils.timezone import localtime, now
 from datetime import date, datetime, time as dt_time
@@ -490,6 +490,30 @@ def request_decline_btn(request,request_id):
 
     return render(request,'Requests_page.html')
 
+
+def _is_future_event(event):
+    current_dt = localtime(now())
+    today = current_dt.date()
+    current_time = current_dt.time()
+    return event.date > today or (event.date == today and event.start_time > current_time)
+
+
+def _notify_booked_users(event, message):
+    user_ids = Booking.objects.filter(event=event).exclude(status="cancelled").values_list("user_id", flat=True).distinct()
+    notifications = [
+        Notification(user_id=user_id, event=event, message=message)
+        for user_id in user_ids
+    ]
+    if notifications:
+        Notification.objects.bulk_create(notifications)
+
+
+def _get_unread_notification_count(user):
+    if not user.is_authenticated:
+        return 0
+    return Notification.objects.filter(user=user, is_read=False).count()
+
+
 def host_events_page(request):
     today = localtime(now()).date()
     current_time = localtime(now()).time()
@@ -505,13 +529,13 @@ def host_events_page(request):
         events = events.filter(
             Q(date__gt=today) |
             Q(date=today, start_time__gt=current_time)
-        )
+        ).filter(event_status="active")
 
     elif status == 'completed':
         events = events.filter(
             Q(date__lt=today) |
             Q(date=today, end_time__lt=current_time)
-        )
+        ) | events.filter(event_status="cancelled")
 
     # SEARCH
     if query:
@@ -522,12 +546,15 @@ def host_events_page(request):
         organizer=request.user).filter(
         Q(date__gt=today) |
         Q(date=today, start_time__gt=current_time)
-    ).count()
+    ).filter(event_status="active").count()
 
     completed_count = Event.objects.filter(
         organizer=request.user,).filter(
         Q(date__lt=today) |
         Q(date=today, end_time__lt=current_time)
+    ).count() + Event.objects.filter(
+        organizer=request.user,
+        event_status="cancelled"
     ).count()
 
     context = {
@@ -538,6 +565,125 @@ def host_events_page(request):
     }
 
     return render(request, 'host_events.html', context)
+
+
+@login_required
+def host_edit_event(request, event_id):
+    event = get_object_or_404(Event, id=event_id, organizer=request.user)
+    if event.event_status == "cancelled":
+        messages.error(request, "Cancelled events cannot be edited.")
+        return redirect("app_1:host_events_page")
+
+    if not _is_future_event(event):
+        messages.error(request, "Only future events can be edited.")
+        return redirect("app_1:staff_event_detail", id=event.id)
+
+    old_date = event.date
+    old_start_time = event.start_time
+    old_end_time = event.end_time
+    old_venue = event.venue
+
+    if request.method == "POST":
+        form = EventForm(request.POST, request.FILES, instance=event)
+        if form.is_valid():
+            start_date = form.cleaned_data["date"]
+            end_date = form.cleaned_data.get("end_date") or start_date
+            start_time = form.cleaned_data["start_time"]
+            end_time = form.cleaned_data["end_time"]
+            start_datetime = datetime.combine(start_date, start_time)
+            end_datetime = datetime.combine(end_date, end_time)
+
+            if start_datetime < datetime.now():
+                messages.error(request, "Event date and start time cannot be in the past.")
+                return redirect("app_1:host_edit_event", event_id=event.id)
+
+            if start_datetime >= end_datetime:
+                messages.error(request, "Start time must be earlier than end time.")
+                return redirect("app_1:host_edit_event", event_id=event.id)
+
+            updated_event = form.save(commit=False)
+            if updated_event.booking_type == "free":
+                updated_event.ticket_price = 0
+            updated_event.end_date = end_date
+            updated_event.start_time = start_time
+            updated_event.end_time = end_time
+            updated_event.host_updated_at = timezone.now()
+            updated_event.save()
+
+            major_change = (
+                old_date != updated_event.date or
+                old_start_time != updated_event.start_time or
+                old_end_time != updated_event.end_time or
+                old_venue != updated_event.venue
+            )
+            if major_change:
+                _notify_booked_users(
+                    updated_event,
+                    f"Event '{updated_event.title}' details were updated by host. Please check the event page."
+                )
+
+            messages.success(request, "Event updated successfully.")
+            return redirect("app_1:staff_event_detail", id=event.id)
+    else:
+        form = EventForm(instance=event)
+
+    return render(request, "EventForm.html", {"form": form, "event": event, "is_edit": True})
+
+
+@login_required
+def host_cancel_event(request, event_id):
+    if request.method != "POST":
+        return redirect("app_1:host_events_page")
+
+    event = get_object_or_404(Event, id=event_id, organizer=request.user)
+
+    if event.event_status == "cancelled":
+        messages.info(request, "This event is already cancelled.")
+        return redirect("app_1:staff_event_detail", id=event.id)
+
+    if not _is_future_event(event):
+        messages.error(request, "Only future events can be cancelled.")
+        return redirect("app_1:staff_event_detail", id=event.id)
+
+    cancel_reason = request.POST.get("cancel_reason", "").strip()
+    if not cancel_reason:
+        messages.error(request, "Cancellation reason is required.")
+        return redirect("app_1:staff_event_detail", id=event.id)
+
+    with transaction.atomic():
+        event = Event.objects.select_for_update().get(id=event.id, organizer=request.user)
+        if event.event_status == "cancelled":
+            messages.info(request, "This event is already cancelled.")
+            return redirect("app_1:staff_event_detail", id=event.id)
+
+        if not _is_future_event(event):
+            messages.error(request, "Only future events can be cancelled.")
+            return redirect("app_1:staff_event_detail", id=event.id)
+
+        event.event_status = "cancelled"
+        event.cancelled_reason = cancel_reason
+        event.cancelled_at = timezone.now()
+        event.host_updated_at = timezone.now()
+        if event.total_seats is not None:
+            event.total_seats = event.initial_seats
+        event.save()
+
+        Booking.objects.select_for_update().filter(event=event).exclude(status="cancelled").update(
+            status="event_cancelled_by_host"
+        )
+
+    if event.booking_type == "ticket":
+        message = (
+            f"Event '{event.title}' has been cancelled by host. Reason: {cancel_reason}. "
+            "Refund will be initiated by the host."
+        )
+    else:
+        message = f"Event '{event.title}' has been cancelled by host. Reason: {cancel_reason}."
+    _notify_booked_users(event, message)
+
+    messages.success(request, "Event cancelled and attendees notified.")
+    return redirect("app_1:host_events_page")
+
 
 def host_calendar_page(request):
     current_dt = localtime(now())
@@ -725,24 +871,26 @@ def user_dashboard(request):
     upcoming_events = Event.objects.filter(
         Q(date__gt=today) |
         Q(date=today, start_time__gt=current_time)
-    ).order_by('date', 'start_time')
+    ).filter(event_status="active").order_by('date', 'start_time')
 
     # Popular events: upcoming events with highest bookings
     popular_events = Event.objects.filter(
         Q(date__gt=today) |
         Q(date=today, start_time__gt=current_time)
-    ).exclude(total_seats=0).annotate(booking_count=Count('bookings')).order_by('-booking_count')[:6]
+    ).filter(event_status="active").exclude(total_seats=0).annotate(booking_count=Count('bookings')).order_by('-booking_count')[:6]
 
     suggestions = []
     recent_searches = []
     recent_bookings = []
     has_pending_request = False
+    unread_notifications = 0
     if request.user.is_authenticated:
         # Check if the user already has a record in StaffRequest
         has_pending_request = StaffRequest.objects.filter(user=request.user).exists()
         suggestions = search_based_suggestions(request)
         recent_searches = SearchHistory.objects.filter(user=request.user).order_by('-searched_at')[:5]
         recent_bookings = Booking.objects.filter(user=request.user).select_related('event').order_by('-created_at')[:5]
+        unread_notifications = _get_unread_notification_count(request.user)
 
     return render(request, 'user_dashboard.html', {
         'categories': categories,
@@ -752,6 +900,7 @@ def user_dashboard(request):
         'recent_searches': recent_searches,
         'recent_bookings': recent_bookings,
         'has_pending_request': has_pending_request,
+        'unread_notifications': unread_notifications,
         'open_auth_login_modal': open_auth_login_modal,
     })
 
@@ -764,6 +913,9 @@ def event_detail_user(request, id):
 @login_required
 def ticket_selection(request, event_id):
     event = get_object_or_404(Event, id=event_id)
+    if event.event_status == "cancelled":
+        messages.error(request, "This event has been cancelled by host.")
+        return redirect("app_1:events_all")
 
     if request.method == "POST":
         quantity = int(request.POST.get("quantity", 1))
@@ -818,6 +970,10 @@ def checkout(request):
         return redirect("app_1:user_dashboard")
 
     event = get_object_or_404(Event, id=data["event_id"])
+    if event.event_status == "cancelled":
+        messages.error(request, "This event has been cancelled by host.")
+        request.session.pop("checkout_data", None)
+        return redirect("app_1:events_all")
     if event.booking_type == "free":
         messages.info(request, "This is a free event. No payment needed.")
         return redirect("app_1:ticket_selection", event_id=event.id)
@@ -854,6 +1010,10 @@ def payment_success(request):
         return redirect("app_1:user_dashboard")
 
     event = get_object_or_404(Event, id=data["event_id"])
+    if event.event_status == "cancelled":
+        messages.error(request, "This event has been cancelled by host.")
+        request.session.pop("checkout_data", None)
+        return redirect("app_1:events_all")
     qty = data["quantity"]
     amount = data["total"]
 
@@ -912,7 +1072,7 @@ def events_all(request):
     events = Event.objects.filter(
         Q(date__gt=today) |
         Q(date=today, start_time__gt=current_time)
-    )
+    ).filter(event_status="active")
 
     if query:
         events = events.filter(title__icontains=query)
@@ -952,6 +1112,9 @@ from datetime import date
 @login_required
 def event_detail_user(request,id):
     event = get_object_or_404(Event, id=id)
+    if event.event_status == "cancelled" and not Booking.objects.filter(event=event, user=request.user).exists():
+        messages.error(request, "This event has been cancelled by host.")
+        return redirect("app_1:events_all")
 
     today = localtime(now()).date()
     current_time = localtime(now()).time()
@@ -964,7 +1127,7 @@ def event_detail_user(request,id):
     ).filter(
         Q(date__gt=today) |
         Q(date=today, start_time__gt=current_time)
-    )[:5]  # limit to 5
+    ).filter(event_status="active")[:5]  # limit to 5
 
     return render(request, "event_detail_user.html", {
         "event": event,
@@ -1165,7 +1328,8 @@ def profile_page(request):
 
     return render(request, "profile_page.html", {
         "form": form,
-        "user": user
+        "user": user,
+        "unread_notifications": _get_unread_notification_count(request.user),
     })
 
 
@@ -1180,11 +1344,12 @@ def upcoming_events(request):
             Q(event__end_date__isnull=True, event__date__gte=today)
         )
     ).exclude(
-        status="cancelled"
+        status__in=["cancelled", "event_cancelled_by_host"]
     ).select_related('event')
 
     return render(request, 'user_upcoming_events.html', {
-        'bookings': bookings
+        'bookings': bookings,
+        'unread_notifications': _get_unread_notification_count(request.user),
     })
 
 
@@ -1204,11 +1369,23 @@ def completed_events(request):
             event__end_date__isnull=True,
             event__date__lt=today
         ) |
-        Q(user=request.user, status="cancelled")
+        Q(user=request.user, status="cancelled") |
+        Q(user=request.user, status="event_cancelled_by_host")
     ).select_related('event')
 
     return render(request, 'user_completed_events.html', {
-        'bookings': bookings
+        'bookings': bookings,
+        'unread_notifications': _get_unread_notification_count(request.user),
+    })
+
+
+@login_required
+def user_notifications(request):
+    Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
+    notifications = Notification.objects.filter(user=request.user).select_related("event").order_by("-created_at")
+    return render(request, "user_notifications.html", {
+        "notifications": notifications,
+        "unread_notifications": 0,
     })
 
 
@@ -1224,6 +1401,9 @@ def request_booking_cancellation(request, booking_id):
     if booking.status == "cancelled":
         messages.info(request, "This booking is already cancelled.")
         return redirect("app_1:upcoming_events")
+    if booking.status == "event_cancelled_by_host" or event.event_status == "cancelled":
+        messages.info(request, "This event is already cancelled by host.")
+        return redirect("app_1:completed_events")
 
     # Free events: immediate cancellation and seat release.
     if event.booking_type == "free":
@@ -1343,7 +1523,7 @@ def search_based_suggestions(request):
 
     search_categories = set()
     for query in search_queries:
-        events = Event.objects.filter(title__icontains=query).values_list('category', flat=True)
+        events = Event.objects.filter(title__icontains=query, event_status="active").values_list('category', flat=True)
         search_categories.update(events)
 
     # Combine categories
@@ -1361,7 +1541,7 @@ def search_based_suggestions(request):
         ).filter(
             Q(date__gt=today) |
             Q(date=today, start_time__gt=current_time)
-        ).distinct()[:6]
+        ).filter(event_status="active").distinct()[:6]
     else:
         suggestions = Event.objects.none()
 

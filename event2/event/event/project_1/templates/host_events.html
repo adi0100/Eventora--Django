@@ -183,10 +183,18 @@
            class="btn btn-sm btn-primary">
            View
         </a>
+        {% if e.event_status == "active" %}
+            <a href="{% url 'app_1:host_edit_event' e.id %}"
+               class="btn btn-sm btn-outline-secondary">
+               Edit
+            </a>
+        {% endif %}
     </td>
 
     <td>
-        {% if e.display_end_date >= today %}
+        {% if e.event_status == "cancelled" %}
+            <span class="badge bg-danger">Cancelled</span>
+        {% elif e.display_end_date >= today %}
             <span class="badge bg-warning text-dark">Upcoming</span>
         {% else %}
             <span class="badge bg-success">Completed</span>
