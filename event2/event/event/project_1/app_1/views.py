@@ -69,10 +69,16 @@ def user_register(request):
             user = form.save()
             login(request, user)
             return redirect('app_1:user_dashboard')
-    else:
-        form = CustomUserCreationForm()
 
-    return render(request, 'user_dashboard.html', {'form': form})
+        for field, errors in form.errors.items():
+            label = "Form" if field == "__all__" else field.replace("_", " ").title()
+            for err in errors:
+                messages.error(request, f"{label}: {err}")
+
+        request.session["open_auth_signup_modal"] = True
+        return redirect("app_1:user_dashboard")
+
+    return redirect("app_1:user_dashboard")
 
 def user_login(request):
     if request.method == 'POST':
@@ -865,6 +871,7 @@ def staff_dashboard(request):
 
 def user_dashboard(request):
     open_auth_login_modal = request.session.pop("open_auth_login_modal", False)
+    open_auth_signup_modal = request.session.pop("open_auth_signup_modal", False)
     today = localtime(now()).date()
     current_time = localtime(now()).time()
     categories = EventCategory.objects.all()
@@ -902,6 +909,7 @@ def user_dashboard(request):
         'has_pending_request': has_pending_request,
         'unread_notifications': unread_notifications,
         'open_auth_login_modal': open_auth_login_modal,
+        'open_auth_signup_modal': open_auth_signup_modal,
     })
 
 
@@ -1143,29 +1151,20 @@ from django.shortcuts import render, redirect
 
 @login_required
 def host_settings(request):
+    if not request.user.is_staff:
+        return redirect("app_1:user_dashboard")
+
+    user = request.user
     if request.method == "POST":
-        new_password = request.POST.get("new_password")
-        confirm_password = request.POST.get("confirm_password")
-
-        if new_password != confirm_password:
-            messages.error(request, "Passwords do not match")
+        form = UserProfileForm(request.POST, request.FILES, instance=user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Profile updated successfully.")
             return redirect("app_1:host_settings")
+    else:
+        form = UserProfileForm(instance=user)
 
-        if len(new_password) < 8:
-            messages.error(request, "Password must be at least 8 characters")
-            return redirect("app_1:host_settings")
-
-        user = request.user
-        user.set_password(new_password)
-        user.save()
-
-        # keep user logged in after password change
-        update_session_auth_hash(request, user)
-
-        messages.success(request, "Password updated successfully")
-        return redirect("app_1:host_settings")
-
-    return render(request, "host_settings.html")
+    return render(request, "host_settings.html", {"form": form, "user": user})
 
 
 
@@ -1285,6 +1284,8 @@ def revenue_page(request):
 
 @login_required
 def change_password(request):
+    redirect_target = "app_1:host_settings" if request.user.is_staff else "app_1:profile_page"
+
     if request.method == "POST":
         old_password = request.POST.get("old_password")
         new_password1 = request.POST.get("new_password1")
@@ -1292,11 +1293,11 @@ def change_password(request):
 
         if not request.user.check_password(old_password):
             messages.error(request, "Old password is incorrect")
-            return redirect("app_1:profile_page")
+            return redirect("app_1:change_password")
 
         if new_password1 != new_password2:
             messages.error(request, "Passwords do not match")
-            return redirect("app_1:profile_page")
+            return redirect("app_1:change_password")
 
         request.user.set_password(new_password1)
         request.user.save()
@@ -1304,9 +1305,9 @@ def change_password(request):
         update_session_auth_hash(request, request.user)
 
         messages.success(request, "Password changed successfully")
-        return redirect("app_1:profile_page")
+        return redirect(redirect_target)
 
-    return redirect("app_1:profile_page")
+    return render(request, "change_password.html", {"redirect_target": redirect_target})
 
 
 
@@ -1317,7 +1318,7 @@ def profile_page(request):
     user = request.user
 
     if request.method == "POST":
-        form = UserProfileForm(request.POST, instance=user)
+        form = UserProfileForm(request.POST, request.FILES, instance=user)
 
         if form.is_valid():
             form.save()

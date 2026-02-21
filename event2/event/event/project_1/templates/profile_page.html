@@ -109,7 +109,11 @@
         
        <div id="profile-section" class="content-section">
     <div class="profile-header">
-        <img src="https://i.pravatar.cc/150?img=12" class="profile-img">
+        {% if user.profile_image %}
+            <img src="{{ user.profile_image.url }}" class="profile-img" alt="Profile Image">
+        {% else %}
+            <img src="https://i.pravatar.cc/150?img=12" class="profile-img" alt="Profile Image">
+        {% endif %}
         <h4 class="mb-0">{{ user.username }}</h4>
     </div>
 
@@ -127,7 +131,7 @@
 </div>
 
 
-        <form method="POST">
+        <form method="POST" enctype="multipart/form-data">
             {% csrf_token %}
             <h6 class="section-title">Account Details</h6>
             <div class="row g-3"> <div class="col-md-6">
@@ -145,22 +149,22 @@
                 {{ form.first_name }}
             </div>
                 <div class="col-md-6">
-                    <label>Last Name</label>
-                    {{ form.last_name }}
+                <label>Last Name</label>
+                {{ form.last_name }}
+                </div>
+            </div>
+            <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                    <label>Display Picture</label>
+                    {{ form.profile_image }}
                 </div>
             </div>
             <button type="submit" class="btn btn-primary mt-4 px-4 rounded-pill"> Save Profile </button>
         </form>
 
         <hr class="my-4">
-        <h6 class="section-title">Change Password</h6>
-        <form method="POST" action="{% url 'app_1:change_password' %}">
-            {% csrf_token %}
-            <input type="password" name="old_password" class="form-control mb-2" placeholder="Old Password" required>
-            <input type="password" name="new_password1" class="form-control mb-2" placeholder="New Password" required>
-            <input type="password" name="new_password2" class="form-control mb-2" placeholder="Confirm New Password" required>
-            <button type="submit" class="btn btn-warning mt-2"> Change Password </button>
-        </form>
+        <h6 class="section-title">Security</h6>
+        <a href="{% url 'app_1:change_password' %}" class="btn btn-outline-warning">Change Password</a>
     </div>
 </div>
 

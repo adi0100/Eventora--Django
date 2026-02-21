@@ -136,3 +136,7 @@ MEDIA_URL='/media/'
 AUTH_USER_MODEL = 'app_1.CustomUser'
 
 LOGIN_URL = 'app_1:user_login'
+
+# Development default for password reset emails.
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "noreply@eventora.local"

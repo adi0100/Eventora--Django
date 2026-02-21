@@ -545,7 +545,13 @@
 {% endif %}
 
 {% if user.is_authenticated %}
-<a href="{% url 'app_1:profile_page' %}" class="profile-link"><img src="{% static 'account.png' %}" alt="Profile" class="profile-icon"></a>
+<a href="{% url 'app_1:profile_page' %}" class="profile-link">
+    {% if user.profile_image %}
+        <img src="{{ user.profile_image.url }}" alt="Profile" class="profile-icon rounded-circle" style="object-fit: cover;">
+    {% else %}
+        <img src="{% static 'account.png' %}" alt="Profile" class="profile-icon">
+    {% endif %}
+</a>
 {% endif %}
 
       </div>
@@ -1210,6 +1216,15 @@
         <!-- SIGNUP FORM -->
 <form id="signupForm" method="POST" action="{% url 'app_1:user_register' %}">
     {% csrf_token %}
+    {% if messages %}
+        {% for message in messages %}
+            {% if 'error' in message.tags %}
+                <div class="alert alert-danger py-2 mb-2" role="alert">
+                    {{ message }}
+                </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
 
     <input name="username" class="form-control mb-2" placeholder="Username" required>
     <input name="email" class="form-control mb-2" placeholder="Email" required>
@@ -1241,6 +1256,9 @@
 
     <input name="username" class="form-control mb-3" placeholder="Username">
     <input type="password" name="password" class="form-control mb-3" placeholder="Password">
+    <div class="text-end mb-3">
+        <a href="{% url 'app_1:password_reset' %}" class="small text-decoration-none">Forgot password?</a>
+    </div>
 
     <button class="btn btn-danger w-100">Login</button>
 </form>
@@ -1289,7 +1307,10 @@ function showSignup() {
     document.getElementById("loginTab").classList.add("btn-outline-secondary");
 }
 
-{% if open_auth_login_modal %}
+{% if open_auth_signup_modal %}
+openAuthModal();
+showSignup();
+{% elif open_auth_login_modal %}
 openAuthModal();
 showLogin();
 {% endif %}

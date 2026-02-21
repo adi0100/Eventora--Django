@@ -1,5 +1,6 @@
-from django.urls import path
+from django.urls import path, reverse_lazy
 from . import views
+from django.contrib.auth import views as auth_views
 
 from .views import change_admin_password
 
@@ -48,6 +49,33 @@ urlpatterns=[
              path('staff_event_detail/<int:id>',views.staff_event_detail,name='staff_event_detail'),
              path('profile_page/',views.profile_page,name='profile_page'),
              path("change-password/", views.change_password, name="change_password"),
+             path(
+                 "forgot-password/",
+                 auth_views.PasswordResetView.as_view(
+                     template_name="forgot_password.html",
+                     email_template_name="forgot_password_email.html",
+                     success_url=reverse_lazy("app_1:password_reset_done"),
+                 ),
+                 name="password_reset",
+             ),
+             path(
+                 "forgot-password/done/",
+                 auth_views.PasswordResetDoneView.as_view(template_name="forgot_password_done.html"),
+                 name="password_reset_done",
+             ),
+             path(
+                 "reset/<uidb64>/<token>/",
+                 auth_views.PasswordResetConfirmView.as_view(
+                     template_name="forgot_password_confirm.html",
+                     success_url=reverse_lazy("app_1:password_reset_complete"),
+                 ),
+                 name="password_reset_confirm",
+             ),
+             path(
+                 "reset/done/",
+                 auth_views.PasswordResetCompleteView.as_view(template_name="forgot_password_complete.html"),
+                 name="password_reset_complete",
+             ),
 
              path('profile/', views.profile_page, name='profile_page'),
              path('upcoming-events/', views.upcoming_events, name='upcoming_events'),
