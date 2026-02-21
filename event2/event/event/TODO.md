@@ -1,0 +1,4 @@
+- [ ] Import Paginator in views.py
+- [ ] Modify event_list view to paginate events with 10 per page
+- [ ] Update admin_event_dashboard.html to use page_obj in loop
+- [ ] Add pagination links in template preserving query and event_date

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>admin_event_dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+
+<script>
+setInterval(function(){
+    location.reload();
+}, 60000);
+    </script>
+
+
+
+    <style>
+.stat-box {
+    background-color: #fff;
+    border-radius: 10px;
+    min-width: 200px;
+}
+
+.border-line-blue {
+    width: 6px;
+    height: 40px;
+    background-color: #4348b5;
+    border-radius: 4px;
+}
+
+.border-line-orange {
+    width: 6px;
+    height: 40px;
+    background-color: #d86f2f;
+    border-radius: 4px;
+}
+
+.custom-btn {
+    background-color: #6C5DD3;
+    border-color: #6C5DD3;
+    color: #fff;
+}
+
+/* NAV LINK HOVER */
+.navbar .nav-link {
+    transition: all 0.25s ease;
+    border-radius: 8px;
+}
+
+.navbar .nav-link:hover {
+    background-color: rgba(234, 88, 12, 0.08); /* soft orange */
+    color: #EA580C !important;
+}
+
+/* ICON IMAGE HOVER */
+.navbar img {
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.navbar a:hover img {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 6px rgba(234, 88, 12, 0.6));
+}
+
+/* USER DROPDOWN HOVER */
+#userDropdown {
+    transition: color 0.25s ease;
+}
+
+#userDropdown:hover {
+    color: #4F46E5;
+}
+
+/* DROPDOWN ITEMS HOVER */
+.dropdown-menu .dropdown-item {
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-menu .dropdown-item:hover {
+    background-color: #EEF2FF;
+    color: #4F46E5;
+}
+
+
+
+    </style>
+
+
+</head>
+
+
+<body>
+
+<nav class="navbar navbar-expand-lg bg-white shadow-sm px-4">
+
+    <a class="navbar-brand fw-bold me-4" href="#"></a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+
+
+        <ul class="navbar-nav me-auto align-items-center gap-3">
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center" href="{% url 'app_1:admin_dashboard' %}">
+                    <img src="/static/dashboard_icon.png" width="27" height="27" class="me-2">Dashboard
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center fw-semibold text-danger" href="#">
+                    <img src="/static/event_icon.png" width="27" height="27" class="me-2"> Events
+                </a>
+            </li>
+
+
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center" href="{% url 'app_1:calender_page' %}">
+                    <img src="/static/uil_calender.png" width="27" height="27" class="me-2"> Calendar</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center" href="{% url 'app_1:revenue_page' %}">
+                    <img src="/static/revenue_icon.png" width="27" height="27" class="me-2"> Revenue</a>
+            </li>
+
+        </ul>
+
+
+<!--        <form class="d-flex me-4" style="width: 250px;">-->
+<!--            <input class="form-control rounded-pill" type="search"  name="q" placeholder="Search">-->
+<!--        </form>-->
+
+        <div class="d-flex align-items-center gap-3">
+
+              <a href="{% url 'app_1:settings' %}">
+                <img src="/static/settings_grey.png" width="28.97" height="30.22">
+            </a>
+
+            <a href="{% url 'app_1:notification_page' %}">
+            <img src="/static/bell_icon.png" width="28.97" height="30.22">
+            </a>
+
+
+            <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Admin Panel</a></li>
+                            <li><p class="m-2  text-secondary">admintevent01@gmail.com</p></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'app_1:logout_view' %}">Logout</a></li>
+                        </ul>
+            </div>
+
+        </div>
+
+    </div>
+</nav>
+
+
+
+
+<div class="container-fluid px-4 mt-4" style="background-color:#FFFFFF;" >
+
+    <div class="d-flex justify-content-between align-items-center">
+
+
+
+        <h3 class="fw-semibold">Events</h3>
+
+
+<!--        <button class="btn text-white px-4 d-flex align-items-center"-->
+<!--                style="background-color:#4947A5; border-radius:10px;">-->
+<!--            <img src="/static/filter_icon.png" width="24" height="24" class="me-1"> Filter-->
+<!--        </button>-->
+
+        <form method="get" class="d-flex">
+        <input type="date" name="event_date" class="form-control me-2" style="width: 200px;">
+        <button class="btn btn-primary">Filter</button>
+    </form>
+
+
+    </div>
+
+</div>
+
+
+<div class="container-fluid px-5 mt-4">
+
+    <div class="d-flex gap-4 flex-wrap">
+
+
+<a href="{% url 'app_1:admin_event_dashboard' %}"
+   class="text-decoration-none text-dark">
+
+<!--        <a href="?type=all" class="text-decoration-none text-dark">-->
+
+
+    <div class="stat-box d-flex align-items-center px-4 py-3 rounded shadow-sm bg-white">
+        <div class="border-line-blue me-3"></div>
+        <div>
+            <h5 class="m-0 fw-bold">{{ total_events }}</h5>
+            <small class="text-muted">Total events</small>
+        </div>
+    </div>
+</a>
+
+
+
+       <a href="{% url 'app_1:events_upcoming' %}" class="text-decoration-none text-dark">
+    <div class="stat-box d-flex align-items-center px-4 py-3 rounded shadow-sm bg-white">
+        <div class="border-line-orange me-3"></div>
+        <div>
+            <h5 class="m-0 fw-bold">{{ upcoming_events }}</h5>
+            <small class="text-muted">Upcoming events</small>
+        </div>
+    </div>
+</a>
+
+
+        <a href="{% url 'app_1:ongoing_events' %}" class="text-decoration-none text-dark">
+    <div class="stat-box d-flex align-items-center px-4 py-3 rounded shadow-sm bg-white">
+        <div class="border-line-blue me-3"></div>
+        <div>
+            <h5 class="m-0 fw-bold">{{ ongoing_events }}</h5>
+            <small class="text-muted">Ongoing events</small>
+        </div>
+    </div>
+</a>
+
+
+        <a href="{% url 'app_1:events_completed' %}" class="text-decoration-none text-dark">
+    <div class="stat-box d-flex align-items-center px-4 py-3 rounded shadow-sm bg-white">
+        <div class="border-line-blue me-3"></div>
+        <div>
+            <h5 class="m-0 fw-bold">{{ completed_events }}</h5>
+            <small class="text-muted">Completed</small>
+        </div>
+    </div>
+</a>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="container-fluid px-5 mt-4">
+
+    <ul class="nav nav-tabs border-0">
+        <li class="nav-item">
+            <a class="nav-link active bg-white fw-semibold px-4 py-2 rounded-top" href="#">All</a>
+        </li>
+    </ul>
+
+       <div class="table-responsive">
+        <table class="table align-middle bg-white rounded shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Event Name</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+       <tbody>
+{% for e in page_obj %}
+    <tr>
+        <td>{{ forloop.counter }}</td>
+
+        <td class="d-flex align-items-center">
+            {% if e.image %}
+                <img src="{{ e.image.url }}" class="rounded-circle me-2" width="35" height="35">
+            {% else %}
+                <img src="/static/default_event.png" class="rounded-circle me-2" width="35" height="35">
+            {% endif %}
+            {{ e.title }}
+        </td>
+
+        <td>{{ e.category.name }}</td>
+        <td>{{ e.venue }}, {{ e.location }}</td>
+
+        <td>
+            {{ e.date|date:"d.m.Y" }}
+            {% if e.display_end_date and e.display_end_date != e.date %}
+                - {{ e.display_end_date|date:"d.m.Y" }}
+            {% endif %}
+        </td>
+
+        <td>
+            <a href="{% url 'app_1:event_detail' e.id %}">
+                <button class="btn btn-primary btn-sm px-3 custom-btn">View</button>
+            </a>
+        </td>
+    </tr>
+{% endfor %}
+</tbody>
+
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-center mt-3">
+        {% if page_obj.has_other_pages %}
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}{% if selected_date %}&event_date={{ selected_date }}{% endif %}">&laquo; First</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_date %}&event_date={{ selected_date }}{% endif %}">Previous</a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if selected_date %}&event_date={{ selected_date }}{% endif %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_date %}&event_date={{ selected_date }}{% endif %}">Next</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% if selected_date %}&event_date={{ selected_date }}{% endif %}">Last &raquo;</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+
+</div>
+
+
+{% if messages %}
+    {% for msg in messages %}
+        <div class="alert alert-success">{{ msg }}</div>
+    {% endfor %}
+{% endif %}
+
+
+
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>staff_dashboard</title>
+            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        .card {
+    border-radius: 14px;
+}
+
+.btn-primary {
+    background-color: #4b4ba3;
+    border: none;
+}
+
+body {
+    background: #faf7f5;
+}
+
+.chart-container {
+    position: relative;
+    height: 240px;
+    width: 100%;
+}
+
+
+    </style>
+</head>
+<body>
+
+
+
+<nav class="navbar navbar-expand-lg bg-white shadow-sm px-4">
+
+    <a class="navbar-brand fw-bold me-4" href="#"></a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+
+
+        <ul class="navbar-nav me-auto align-items-center gap-3">
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center text-danger" href="#">
+                    <img src="/static/dashboard_orange.png" width="27" height="27" class="me-2">Dashboard
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center fw-semibold" href="{% url 'app_1:host_events_page' %}">
+                    <img src="/static/event_icongrey.png" width="27" height="27" class="me-2"> Events
+                </a>
+            </li>
+
+
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center" href="{% url 'app_1:host_calendar_page' %}">
+                    <img src="/static/uil_calender.png" width="27" height="27" class="me-2"> Calendar</a>
+            </li>
+
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center fw-semibold" href="{% url 'app_1:host_revenue_page' %}">
+                    <img src="/static/revenue_icon.png" width="27" height="27" class="me-2"> Revenue</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center fw-semibold" href="{% url 'app_1:host_cancellation_requests' %}">
+                    <i class="fa-solid fa-ban me-2"></i> Cancellations
+                </a>
+            </li>
+
+        </ul>
+
+
+<!--        <form class="d-flex me-4" style="width: 250px;">-->
+<!--            <input class="form-control rounded-pill" type="search"  name="q" placeholder="Search">-->
+<!--        </form>-->
+
+        <div class="d-flex align-items-center gap-3">
+
+
+            <a href="{% url 'app_1:host_settings' %}">
+                <img src="/static/settings_grey.png" width="28.97" height="30.22">
+            </a>
+
+
+
+
+<!--            <a>-->
+<!--            <img src="/static/bell_icon.png" width="28.97" height="30.22">-->
+<!--            </a>-->
+
+
+            <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Host</a></li>
+                            <li><p class="m-2  text-secondary">{{user.email}}</li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'app_1:logout_view' %}">Logout</a></li>
+                        </ul>
+            </div>
+
+        </div>
+
+    </div>
+</nav>
+
+
+
+
+
+
+
+
+<div class="container-fluid px-4 mt-4">
+
+
+<div class="row g-4">
+
+    <!-- Total Revenue -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm p-4 h-100">
+            <h6 class="text-muted">Total Revenue</h6>
+            <small class="text-muted">Last 30 Days</small>
+
+            <div class="d-flex justify-content-between mt-4">
+                <div>
+                    <h4 class="text-danger">₹{{ total_revenue }}</h4>
+                    <small>
+                        {% if period == "week" %}This Week
+                        {% elif period == "month" %}This Month
+                        {% elif period == "year" %}This Year
+                        {% endif %}
+                    </small>
+
+                </div>
+                <div>
+                    <h4 class="text-warning">₹{{ revenue_last_month }}</h4>
+                    <small>Last Month</small>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+    <a href="?period=week"
+       class="btn btn-sm px-4 {% if period == 'week' %}btn-primary{% else %}btn-light{% endif %}">
+        Week
+    </a>
+
+    <a href="?period=month"
+       class="btn btn-sm px-4 {% if period == 'month' %}btn-primary{% else %}btn-light{% endif %}">
+        Month
+    </a>
+
+    <a href="?period=year"
+       class="btn btn-sm px-4 {% if period == 'year' %}btn-primary{% else %}btn-light{% endif %}">
+        Year
+    </a>
+</div>
+
+        </div>
+    </div>
+
+    <!-- Events Pie Chart -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm p-4 h-100">
+            <h6 class="mb-3">Events</h6>
+            <div class="chart-container">
+    <canvas id="eventChart"></canvas>
+</div>
+
+        </div>
+    </div>
+
+    <!-- Booking Stats -->
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="card shadow-sm p-4 text-center">
+            <h4 class="text-warning">₹{{ todays_booking }}</h4>
+            <small>Today's Booking</small>
+        </div>
+        <div class="card shadow-sm p-4 text-center">
+            <h4 class="text-danger">₹{{ monthly_booking }}</h4>
+            <small>Monthly Booking</small>
+        </div>
+    </div>
+
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const chartEl = document.getElementById("eventChart");
+
+if (chartEl) {
+    new Chart(chartEl, {
+        type: "pie",
+        data: {
+            labels: ["Total Events", "Upcoming Events", "Completed Events"],
+            datasets: [{
+                data: [
+                    {{ total_events }},
+                    {{ upcoming_events }},
+                    {{ completed_events }}
+                ],
+                backgroundColor: ["#4b4ba3", "#f26c21", "#b9b9ff"]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+}
+</script>
+
+
+
+
+
+
+<div class="row g-4 mt-1">
+
+    <!-- Recent Booking -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm p-4 h-100">
+            <h6 class="mb-3">Recent Booking</h6>
+
+            <div class="d-flex justify-content-between mb-3">
+    <small>
+        This Week<br>
+        <strong class="text-danger">
+            {{ this_week_tickets }} Tickets
+        </strong>
+    </small>
+
+    <small>
+        Previous Week<br>
+        <strong>
+            {{ previous_week_tickets }} Tickets
+        </strong>
+    </small>
+</div>
+
+
+            {% for sale in recent_sales %}
+            <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                <div>
+                    <strong>{{ sale.user.username }}</strong><br>
+                    <small class="text-muted">{{ sale.event.title }}</small>
+                </div>
+                <div>
+                    x{{ sale.quantity }} ₹{{ sale.total_amount }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Upcoming Events -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm p-4 h-100">
+            <div class="d-flex justify-content-between mb-3">
+                <h6>Upcoming Event List</h6>
+                <a href="{% url 'app_1:host_events_page' %}" class="text-decoration-none">View All</a>
+            </div>
+
+            {% for event in upcoming_event_list %}
+            <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                <div>
+                    <strong>{{ event.title }}</strong><br>
+                    <small class="text-muted">{{ event.venue }}</small>
+                </div>
+                <a class="btn btn-sm btn-primary" href="{% url 'app_1:staff_event_detail' event.id %}">View</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+
+</div>
+</body>
+</html>

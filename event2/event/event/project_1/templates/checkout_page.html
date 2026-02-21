@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Checkout</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .header-container { /* width: 1440px; */ /* height: 122px; */ margin-bottom: 30px; width: 100%; background-color: #303131; padding: 12px 40px; box-sizing: border-box; } 
+        /* Navbar */
+         .header-navbar { display: flex; align-items: center; justify-content: space-between; margin: 0 auto; gap: 10px; /* max-width: 1400px; */ } 
+         /* Logo */ 
+         .header-logo { font-size: 48px; font-weight: 400; color: #ffffff; cursor: pointer; font-family: 'Kavoon', cursive; } 
+         /* Location Wrapper */ 
+         .nav-location { margin-left: 6px; color: #e5e7eb; font-size: 20px; font-weight: 500; cursor: pointer; } 
+         /* Group location icon + text */ .header-navbar > svg { margin-left: 20px; cursor: pointer; } 
+         /* Nav Links */ 
+         .nav-links { display: flex; gap: 28px; margin-left: auto; margin-right: 30px; }
+          .nav-links p { margin: 0; color: #e5e7eb; font-size: 20px; font-weight: 400; cursor: pointer; transition: color 0.3s ease; font-family: inter; } 
+          /* .nav-links p:hover { color: #38bdf8; } */ /* Sign Up Button */ 
+          .header-signup { display: flex; align-items: center; } 
+          .signup-button { padding: 8px 18px; /* background: linear-gradient(135deg, #38bdf8, #2563eb); */
+             background-color: #4947A5; color: #ffffff; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; } 
+             .signup-button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4); } 
+             /* Responsive */ @media (max-width: 768px) 
+             { .header-container { padding: 12px 20px; } 
+             .nav-links { display: none; } .nav-location { display: none; } } 
+             .nav-links a { color: #e5e7eb; font-size: 20px; font-weight: 400; text-decoration: none; cursor: pointer; font-family: inter; transition: color 0.3s ease; } 
+             .nav-links a:hover { color: #6b63ff; } .footer-section { background: #363030C2; color: #d1d1d1; margin-top: 40px; } 
+    </style>
+</head>
+
+<body style="background:#faf7f5">
+
+<div class="header-container">
+    <div class="header-navbar">
+    <!-- Logo -->
+        <a href="{% url 'app_1:user_dashboard' %}" class="header-logo text-decoration-none">
+    Eventora
+</a>
+
+    <!-- Location Icon -->
+        <i class="fa-solid fa-location-dot location-icon"></i>
+    <!-- Location Text -->
+        <div class="nav-location">Kochi</div>
+    <!-- Nav Links -->
+        <div class="nav-links">
+    <a href="#footer">About Us</a>
+    <a href="#footer">Contact Us</a>
+</div>
+
+    <!-- Button -->
+    {% if user.is_authenticated %} <div class="d-flex align-items-center gap-3">
+    <!-- <span class="text-white small">Hi, {{ user.username }}</span>-->
+    <a href="{% url 'app_1:logout_view' %}" class="signup-button text-decoration-none"> Logout </a> </div>
+    {% else %}
+    <button class="signup-button" onclick="openAuthModal()"> Login / Sign Up </button>
+    {% endif %}
+    <!-- {% if user.is_authenticated and not user.is_staff %}--> <!-- {% if not has_pending_request %}--> <!-- <form action="{% url 'app_1:request_staff' %}" method="POST" class="d-inline">--> <!-- {% csrf_token %}-->
+    <!-- <button type="submit" class="btn btn-outline-warning btn-sm fw-bold px-3 rounded-pill">-->
+    <!-- Request for Host Access--> <!-- </button>--> <!-- </form>--> <!-- {% else %}-->
+    <!-- <span class="badge rounded-pill bg-light text-dark border px-3 py-2">-->
+    <!-- ⏳ Request Pending Approval--> <!-- </span>--> <!-- {% endif %}--> <!--{% endif %}-->
+</div>
+</div>
+
+<h4 class="text-center my-4">Checkout</h4>
+
+<div class="container d-flex justify-content-center">
+    <div class="p-4 bg-white rounded" style="width:420px;border:2px solid #1e88ff">
+
+        <h6 class="mb-3 text-primary">Payment Method</h6>
+
+<label class="d-block mb-2">
+    <input type="radio" name="payment_method" checked>
+    UPI (GPay)
+</label>
+
+<label class="d-block mb-2">
+    <input type="radio" name="payment_method">
+    Credit / Debit Card
+</label>
+
+<label class="d-block mb-2">
+    <input type="radio" name="payment_method">
+    Net Banking
+</label>
+
+<label class="d-block mb-2">
+    <input type="radio" name="payment_method">
+    Wallets
+</label>
+
+
+
+
+        <hr>
+
+        <p><strong>Event:</strong> {{ event.title }}</p>
+        <p><strong>Tickets:</strong> {{ quantity }}</p>
+        <p><strong>Total Amount:</strong> ₹{{ total }}</p>
+
+<a href="{% url 'app_1:payment_success' %}?event_id={{ event.id }}&qty={{ quantity }}"
+   class="btn btn-primary w-100 mt-3">
+   Proceed to pay
+</a>
+
+
+
+
+    </div>
+</div>
+
+</body>
+</html>

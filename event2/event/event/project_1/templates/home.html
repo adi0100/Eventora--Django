@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>home</title>
+</head>
+<body>
+
+<h1>Homepage</h1>
+<a href="{% url 'app_1:user_register' %}">user_register</a><br>
+<a href="{% url 'app_1:user_login' %}">user_login</a><br>
+<a href="{% url 'app_1:logout_view' %}">logout</a><br>
+
+
+
+<!--<a href="{% url 'app_1:add_EventCategoryForm' %}">Add Event Category</a><br>-->
+
+
+<!--<a href="{% url 'app_1:eventcategory' %}">view eventcategory</a><br>-->
+<!--<a href="{% url 'app_1:view_Venue' %}">view venu</a>-->
+
+
+{% if user.is_authenticated and not user.is_staff %}
+<form action="{% url 'app_1:request_staff' %}" method="POST">
+    {% csrf_token %}
+    <button type="submit">Request Staff Access</button>
+</form>
+{% endif %}
+
+
+</body>
+</html>

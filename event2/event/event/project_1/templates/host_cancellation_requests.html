@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cancellation Requests</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg bg-white shadow-sm px-4">
+    <div class="collapse navbar-collapse show" id="navbarNav">
+        <ul class="navbar-nav me-auto align-items-center gap-3">
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center" href="{% url 'app_1:staff_dashboard' %}">
+                    <img src="/static/dashboard_icon.png" width="27" height="27" class="me-2">Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center" href="{% url 'app_1:host_events_page' %}">
+                    <img src="/static/event_icon.png" width="27" height="27" class="me-2">Events
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center text-danger fw-semibold" href="{% url 'app_1:host_cancellation_requests' %}">
+                    <i class="fa-solid fa-ban me-2"></i>Cancellation Requests
+                </a>
+            </li>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+            <a href="{% url 'app_1:host_settings' %}">
+                <img src="/static/settings_grey.png" width="28" height="30">
+            </a>
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'app_1:logout_view' %}">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <h4 class="mb-3">Cancellation Requests</h4>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} py-2">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if pending_requests %}
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle bg-white">
+                <thead class="table-light">
+                <tr>
+                    <th>Event</th>
+                    <th>User</th>
+                    <th>Requested At</th>
+                    <th>User Reason</th>
+                    <th>Host Guidelines</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for booking in pending_requests %}
+                    <tr>
+                        <td>
+                            <strong>{{ booking.event.title }}</strong><br>
+                                <small>
+                                    {{ booking.event.date }}
+                                    {% if booking.event.display_end_date and booking.event.display_end_date != booking.event.date %}
+                                        - {{ booking.event.display_end_date }}
+                                    {% endif %}
+                                    | {{ booking.event.start_time|time:"h:i A" }}
+                                </small>
+                        </td>
+                        <td>
+                            {{ booking.user.username }}<br>
+                            <small>{{ booking.user.email }}</small>
+                        </td>
+                        <td>{{ booking.cancellation_requested_at|date:"M d, Y h:i A" }}</td>
+                        <td>{{ booking.cancellation_user_reason|default:"Not provided" }}</td>
+                        <td>{{ booking.event.cancellation_guidelines|default:"Not provided" }}</td>
+                        <td style="min-width: 260px;">
+                            <form method="post" action="{% url 'app_1:handle_cancellation_request' booking.id %}" class="mb-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="approve">
+                                <input type="text" name="host_reason" class="form-control form-control-sm mb-2" placeholder="Optional note for approval">
+                                <button type="submit" class="btn btn-success btn-sm w-100">Approve Cancellation</button>
+                            </form>
+
+                            <form method="post" action="{% url 'app_1:handle_cancellation_request' booking.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="reject">
+                                <textarea name="host_reason" class="form-control form-control-sm mb-2" rows="2" placeholder="Rejection reason (required)" required></textarea>
+                                <button type="submit" class="btn btn-danger btn-sm w-100">Reject Cancellation</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">No pending cancellation requests.</div>
+    {% endif %}
+</div>
+</body>
+</html>

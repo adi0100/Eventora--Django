@@ -1,0 +1,215 @@
+<!DOCTYPE html> <html lang="en">
+<head> <meta charset="UTF-8">
+    <title>User Profile</title>
+    <!-- Bootstrap 5 --> <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"> <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* body { <!-- background-color: #111;--> } */
+        .main-wrapper { display: flex; gap: 20px; max-width: 1200px; margin: auto; margin-top: 20px; margin-bottom: 20px; }
+        /* Sidebar */ .sidebar { background: #fdf7f5; width: 260px; border-radius: 20px; padding: 25px 15px; }
+        .sidebar a { display: flex; align-items: center; gap: 10px; padding: 12px 15px; border-radius: 12px; color: #333; text-decoration: none; margin-bottom: 8px; font-weight: 500; }
+        .sidebar a.active { background-color: #5b5fc7; color: #fff; }
+        .sidebar a i { font-size: 18px; }
+        /* Profile Card */
+         .profile-card { flex: 1; background: #fdf7f5; border-radius: 20px; padding: 30px; }
+        .profile-header { display: flex; align-items: center; gap: 20px; margin-bottom: 25px; }
+        .profile-img { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; }
+        .section-title { font-weight: 600; margin: 25px 0 10px; } label { font-size: 14px; font-weight: 500; }
+        .edit-link { font-size: 13px; color: red; text-decoration: none; cursor: pointer; }
+        .form-control { height: 45px; border-radius: 10px; } 
+        .password-field { position: relative; }
+        .password-field i { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #555; } * { margin: 0; padding: 0; box-sizing: border-box; }
+        /* Header Container */ 
+        .header-container { /* width: 1440px; */ /* height: 122px; */ margin-bottom: 30px; width: 100%; background-color: #303131; padding: 12px 40px; box-sizing: border-box; } 
+        /* Navbar */
+         .header-navbar { display: flex; align-items: center; justify-content: space-between; margin: 0 auto; gap: 10px; /* max-width: 1400px; */ } 
+         /* Logo */ 
+         .header-logo { font-size: 48px; font-weight: 400; color: #ffffff; cursor: pointer; font-family: 'Kavoon', cursive; } 
+         /* Location Wrapper */ 
+         .nav-location { margin-left: 6px; color: #e5e7eb; font-size: 20px; font-weight: 500; cursor: pointer; } 
+         /* Group location icon + text */ .header-navbar > svg { margin-left: 20px; cursor: pointer; } 
+         /* Nav Links */ 
+         .nav-links { display: flex; gap: 28px; margin-left: auto; margin-right: 30px; }
+          .nav-links p { margin: 0; color: #e5e7eb; font-size: 20px; font-weight: 400; cursor: pointer; transition: color 0.3s ease; font-family: inter; } 
+          /* .nav-links p:hover { color: #38bdf8; } */ /* Sign Up Button */ 
+          .header-signup { display: flex; align-items: center; } 
+          .signup-button { padding: 8px 18px; /* background: linear-gradient(135deg, #38bdf8, #2563eb); */
+             background-color: #4947A5; color: #ffffff; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; } 
+             .signup-button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4); } 
+             /* Responsive */ @media (max-width: 768px) 
+             { .header-container { padding: 12px 20px; } 
+             .nav-links { display: none; } .nav-location { display: none; } } 
+             .nav-links a { color: #e5e7eb; font-size: 20px; font-weight: 400; text-decoration: none; cursor: pointer; font-family: inter; transition: color 0.3s ease; } 
+             .nav-links a:hover { color: #6b63ff; } .footer-section { background: #363030C2; color: #d1d1d1; margin-top: 40px; } 
+             .footer-logo { font-weight: 700; color: #ffffff; } 
+             .footer-text { font-size: 14px; color: #bdbdbd; max-width: 260px; } 
+             .footer-title { color: #ffffff; font-size: 15px; margin-bottom: 15px; }
+              .footer-links { list-style: none; padding: 0; } .footer-links li { margin-bottom: 8px; }
+               .footer-links a { text-decoration: none; color: #bdbdbd; font-size: 14px; transition: 0.3s; } 
+               .footer-links a:hover { color: #6c63ff; } 
+               .footer-divider { border-color: #444; margin-top: 30px; } 
+        .footer-bottom { font-size: 13px; color: #aaa; }
+    </style>
+</head>
+<body>
+<div class="header-container">
+    <div class="header-navbar">
+    <!-- Logo -->
+        <a href="{% url 'app_1:user_dashboard' %}" class="header-logo text-decoration-none">
+    Eventora
+</a>
+
+    <!-- Location Icon -->
+        <i class="fa-solid fa-location-dot location-icon"></i>
+    <!-- Location Text -->
+        <div class="nav-location">Kochi</div>
+    <!-- Nav Links -->
+        <div class="nav-links">
+    <a href="#footer">About Us</a>
+    <a href="#footer">Contact Us</a>
+</div>
+
+    <!-- Button -->
+    {% if user.is_authenticated %} <div class="d-flex align-items-center gap-3">
+    <!-- <span class="text-white small">Hi, {{ user.username }}</span>-->
+    <a href="{% url 'app_1:logout_view' %}" class="signup-button text-decoration-none"> Logout </a> </div>
+    {% else %}
+    <button class="signup-button" onclick="openAuthModal()"> Login / Sign Up </button>
+    {% endif %}
+    <!-- {% if user.is_authenticated and not user.is_staff %}--> <!-- {% if not has_pending_request %}--> <!-- <form action="{% url 'app_1:request_staff' %}" method="POST" class="d-inline">--> <!-- {% csrf_token %}-->
+    <!-- <button type="submit" class="btn btn-outline-warning btn-sm fw-bold px-3 rounded-pill">-->
+    <!-- Request for Host Access--> <!-- </button>--> <!-- </form>--> <!-- {% else %}-->
+    <!-- <span class="badge rounded-pill bg-light text-dark border px-3 py-2">-->
+    <!-- ⏳ Request Pending Approval--> <!-- </span>--> <!-- {% endif %}--> <!--{% endif %}-->
+</div>
+</div>
+<div class="main-wrapper">
+    <!-- Sidebar -->
+<div class="sidebar">
+    <a href="{% url 'app_1:profile_page' %}" class="{% if request.resolver_match.url_name == 'profile_page' %}active{% endif %}">
+        <i class="bi bi-person"></i> User Profile
+    </a>
+    <a href="{% url 'app_1:upcoming_events' %}" class="{% if request.resolver_match.url_name == 'upcoming_events' %}active{% endif %}">
+        <i class="bi bi-calendar-event"></i> Upcoming Events
+    </a>
+    <a href="{% url 'app_1:completed_events' %}" class="{% if request.resolver_match.url_name == 'completed_events' %}active{% endif %}">
+        <i class="bi bi-check-square"></i> Completed Events
+    </a>
+</div> <!-- Profile Content -->
+
+
+
+    <div class="profile-card">
+        
+       <div id="profile-section" class="content-section">
+    <div class="profile-header">
+        <img src="https://i.pravatar.cc/150?img=12" class="profile-img">
+        <h4 class="mb-0">{{ user.username }}</h4>
+    </div>
+
+    </div>
+    
+
+<div id="upcoming-section" class="content-section" style="display: none;">
+    <h4 class="mb-4">Upcoming Events</h4>
+    <p>You have no upcoming events scheduled.</p>
+    </div>
+
+<div id="completed-section" class="content-section" style="display: none;">
+    <h4 class="mb-4">Completed Events</h4>
+    <p>No completed events to show.</p>
+</div>
+
+
+        <form method="POST">
+            {% csrf_token %}
+            <h6 class="section-title">Account Details</h6>
+            <div class="row g-3"> <div class="col-md-6">
+                <label>Mobile Number</label>
+                {{ form.phone_number }}
+            </div>
+                <div class="col-md-6">
+                    <label>Email Address</label>
+                    {{ form.email }}
+                </div>
+            </div>
+            <h6 class="section-title">Personal Details</h6>
+            <div class="row g-3"> <div class="col-md-6">
+                <label>First Name</label>
+                {{ form.first_name }}
+            </div>
+                <div class="col-md-6">
+                    <label>Last Name</label>
+                    {{ form.last_name }}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-4 px-4 rounded-pill"> Save Profile </button>
+        </form>
+
+        <hr class="my-4">
+        <h6 class="section-title">Change Password</h6>
+        <form method="POST" action="{% url 'app_1:change_password' %}">
+            {% csrf_token %}
+            <input type="password" name="old_password" class="form-control mb-2" placeholder="Old Password" required>
+            <input type="password" name="new_password1" class="form-control mb-2" placeholder="New Password" required>
+            <input type="password" name="new_password2" class="form-control mb-2" placeholder="Confirm New Password" required>
+            <button type="submit" class="btn btn-warning mt-2"> Change Password </button>
+        </form>
+    </div>
+</div>
+
+<footer id="footer" class="footer-section py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Brand -->
+            <div class="col-md-4 mb-4"> <h3 class="footer-logo">Eventora</h3>
+                <p class="footer-text"> Connecting communities through amazing local events </p>
+            </div> <!-- Platform -->
+            <div class="col-md-4 mb-4">
+                <h6 class="footer-title">Platform</h6>
+                <ul class="footer-links"> <li><a href="#">Browse Events</a></li>
+                    <li><a href="#">Create Event</a></li>
+                    <li><a href="#">How it works</a></li>
+                    <li><a href="#">Pricing</a></li>
+                    <li><a href="#">Mobile App</a></li>
+                </ul> </div> <!-- Resources -->
+            <div class="col-md-4 mb-4"> <h6 class="footer-title">Resources</h6>
+                <ul class="footer-links"> <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Community</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">API Docs</a></li>
+                    <li><a href="#">Event Guidelines</a></li>
+                </ul>
+            </div>
+        </div>
+        <hr class="footer-divider">
+        <div class="text-center footer-bottom"> © 2025 Eventora. All rights reserved </div>
+    </div>
+</footer>
+
+
+<!--<script>-->
+<!--function showSection(sectionId, element) {-->
+<!--    // 1. Hide all content sections-->
+<!--    const sections = document.querySelectorAll('.content-section');-->
+<!--    sections.forEach(section => {-->
+<!--        section.style.display = 'none';-->
+<!--    });-->
+
+<!--    // 2. Show the selected section-->
+<!--    document.getElementById(sectionId).style.display = 'block';-->
+
+<!--    // 3. Update the sidebar UI (active class)-->
+<!--    const links = document.querySelectorAll('.sidebar a');-->
+<!--    links.forEach(link => {-->
+<!--        link.classList.remove('active');-->
+<!--    });-->
+<!--    element.classList.add('active');-->
+<!--}-->
+<!--</script>-->
+
+
+</body>
+</html>
+
+

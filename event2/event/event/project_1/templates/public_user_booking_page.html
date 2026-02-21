@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ event.title }} | Tickets</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+
+
+.header-container { /* width: 1440px; */ /* height: 122px; */ margin-bottom: 30px; width: 100%; background-color: #303131; padding: 12px 40px; box-sizing: border-box; } 
+        /* Navbar */
+         .header-navbar { display: flex; align-items: center; justify-content: space-between; margin: 0 auto; gap: 10px; /* max-width: 1400px; */ } 
+         /* Logo */ 
+         .header-logo { font-size: 48px; font-weight: 400; color: #ffffff; cursor: pointer; font-family: 'Kavoon', cursive; } 
+         /* Location Wrapper */ 
+         .nav-location { margin-left: 6px; color: #e5e7eb; font-size: 20px; font-weight: 500; cursor: pointer; } 
+         /* Group location icon + text */ .header-navbar > svg { margin-left: 20px; cursor: pointer; } 
+         /* Nav Links */ 
+         .nav-links { display: flex; gap: 28px; margin-left: auto; margin-right: 30px; }
+          .nav-links p { margin: 0; color: #e5e7eb; font-size: 20px; font-weight: 400; cursor: pointer; transition: color 0.3s ease; font-family: inter; } 
+          /* .nav-links p:hover { color: #38bdf8; } */ /* Sign Up Button */ 
+          .header-signup { display: flex; align-items: center; } 
+          .signup-button { padding: 8px 18px; /* background: linear-gradient(135deg, #38bdf8, #2563eb); */
+             background-color: #4947A5; color: #ffffff; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; } 
+             .signup-button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4); } 
+             /* Responsive */ @media (max-width: 768px) 
+             { .header-container { padding: 12px 20px; } 
+             .nav-links { display: none; } .nav-location { display: none; } } 
+             .nav-links a { color: #e5e7eb; font-size: 20px; font-weight: 400; text-decoration: none; cursor: pointer; font-family: inter; transition: color 0.3s ease; } 
+             .nav-links a:hover { color: #6b63ff; } .footer-section { background: #363030C2; color: #d1d1d1; margin-top: 40px; } 
+        body {
+            background: #faf7f5;
+        }
+
+        /* EVENT SUMMARY */
+        .event-summary {
+            background: #fff;
+            border-radius: 14px;
+            padding: 24px;
+            max-width: 1000px;
+            margin: 30px auto;
+            display: flex;
+            gap: 25px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+
+        .event-summary img {
+            width: 260px;
+            height: 360px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .event-info h4 {
+            font-weight: 700;
+        }
+
+        .event-info p {
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+
+        /* TICKET BOX */
+
+
+        /* Ticket bar layout */
+.ticket-bar {
+    background: #faf7f5;
+    padding: 16px;
+}
+
+.ticket-row {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+/* Quantity controls */
+.qty-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.qty-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    border: 1.5px solid #6c63ff;
+    background: transparent;
+    color: #6c63ff;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.qty-btn:hover {
+    background: #6c63ff;
+    color: #fff;
+}
+
+#ticketQty {
+    font-size: 16px;
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+}
+
+/* Proceed button */
+.proceed-btn {
+    width: 100%;
+    background: #4b49ac;
+    color: #fff;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+        .ticket-box {
+            background: #fff;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.1);
+        }
+
+        .ticket-card {
+            border: 1.5px solid #ddd;
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .ticket-card h6 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .ticket-card span {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .add-btn {
+            border: 1.5px solid #6c63ff;
+            background: transparent;
+            color: #6c63ff;
+            padding: 6px 18px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .add-btn:hover {
+            background: #6c63ff;
+            color: #fff;
+        }
+
+        .ticket-container {
+    max-width: 420px;
+    margin: 40px auto;
+    background: #faf7f5;
+    padding: 26px;
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.08);
+}
+
+/* Ticket row */
+.ticket-option {
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    border: 1px solid #e5e5e5;
+}
+
+.ticket-option h6 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.ticket-option p {
+    margin: 6px 0 0;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+/* Quantity controls */
+.qty-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.qty-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1.5px solid #6c63ff;
+    background: transparent;
+    color: #6c63ff;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.qty-btn:hover {
+    background: #6c63ff;
+    color: #fff;
+}
+
+#ticketQty {
+    font-size: 16px;
+    font-weight: 600;
+    min-width: 18px;
+    text-align: center;
+}
+
+/* Proceed button */
+.proceed-btn {
+    display: block;
+    margin: 0 auto;
+    background: #4b49ac;
+    color: #fff;
+    padding: 12px 38px;
+    border-radius: 12px;
+    border: none;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+
+
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .event-summary {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .event-summary img {
+                width: 100%;
+                height: auto;
+            }
+        }
+
+
+        /* HEADER */
+.eventora-header {
+    background: #faf7f5;
+    padding: 20px 0;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 700;
+    color: #000;
+    margin: 0;
+}
+
+
+
+.footer-section {
+    background: #363030C2;
+    color: #d1d1d1;
+}
+
+.footer-logo {
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.footer-text {
+    font-size: 14px;
+    color: #bdbdbd;
+    max-width: 260px;
+}
+
+.footer-title {
+    color: #ffffff;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+.footer-links {
+    list-style: none;
+    padding: 0;
+}
+
+.footer-links li {
+    margin-bottom: 8px;
+}
+
+.footer-links a {
+    text-decoration: none;
+    color: #bdbdbd;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.footer-links a:hover {
+    color: #6c63ff;
+}
+
+.footer-divider {
+    border-color: #444;
+    margin-top: 30px;
+}
+
+.footer-bottom {
+    font-size: 13px;
+    color: #aaa;
+}
+
+
+
+        /* Quantity control */
+.qty-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.qty-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    border: 1.5px solid #6c63ff;
+    background: transparent;
+    color: #6c63ff;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.qty-btn:hover {
+    background: #6c63ff;
+    color: #fff;
+}
+
+#ticketQty {
+    font-size: 18px;
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+}
+
+
+
+
+    </style>
+</head>
+
+
+
+<body>
+<!-- HEADER -->
+<div class="header-container">
+    <div class="header-navbar">
+    <!-- Logo -->
+        <a href="{% url 'app_1:user_dashboard' %}" class="header-logo text-decoration-none">
+    Eventora
+</a>
+
+    <!-- Location Icon -->
+        <i class="fa-solid fa-location-dot location-icon"></i>
+    <!-- Location Text -->
+        <div class="nav-location">Kochi</div>
+    <!-- Nav Links -->
+        <div class="nav-links">
+    <a href="#footer">About Us</a>
+    <a href="#footer">Contact Us</a>
+</div>
+
+    <!-- Button -->
+    {% if user.is_authenticated %} <div class="d-flex align-items-center gap-3">
+    <!-- <span class="text-white small">Hi, {{ user.username }}</span>-->
+    <a href="{% url 'app_1:logout_view' %}" class="signup-button text-decoration-none"> Logout </a> </div>
+    {% else %}
+    <button class="signup-button" onclick="openAuthModal()"> Login / Sign Up </button>
+    {% endif %}
+    <!-- {% if user.is_authenticated and not user.is_staff %}--> <!-- {% if not has_pending_request %}--> <!-- <form action="{% url 'app_1:request_staff' %}" method="POST" class="d-inline">--> <!-- {% csrf_token %}-->
+    <!-- <button type="submit" class="btn btn-outline-warning btn-sm fw-bold px-3 rounded-pill">-->
+    <!-- Request for Host Access--> <!-- </button>--> <!-- </form>--> <!-- {% else %}-->
+    <!-- <span class="badge rounded-pill bg-light text-dark border px-3 py-2">-->
+    <!-- ⏳ Request Pending Approval--> <!-- </span>--> <!-- {% endif %}--> <!--{% endif %}-->
+</div>
+</div>
+
+
+<!-- EVENT SUMMARY -->
+<div class="event-summary">
+    <img src="{{ event.image.url }}" alt="{{ event.title }}">
+
+    <div class="event-info">
+        <h4>{{ event.title }}</h4>
+
+        <p>📍 Venue : {{ event.venue }}, {{ event.district }}</p>
+                        <p>📅 {{ event.date|date:"M d, Y" }} • {{ event.start_time|time:"h:i A" }}</p>
+        {% if event.display_end_date and event.display_end_date != event.date %}
+            <p class="mb-1">({{ event.display_end_date|date:"M d, Y" }} end date)</p>
+        {% endif %}
+        <p>
+            💰 Booking fee :
+            {% if event.booking_type == "free" %}
+                Free
+            {% else %}
+                ₹{{ event.ticket_price }}
+            {% endif %}
+        </p>
+        <p>📧 Host Contact : {{ event.email }}</p>
+        <p>
+            <strong>Cancellation:</strong>
+            {% if event.booking_type == "free" %}
+                You can cancel attendance anytime. Seats will be released immediately.
+            {% elif event.cancellation_available %}
+                Available
+            {% else %}
+                Not Available
+            {% endif %}
+        </p>
+        {% if event.booking_type != "free" and event.cancellation_available and event.cancellation_guidelines %}
+            <p><strong>Guidelines:</strong> {{ event.cancellation_guidelines }}</p>
+        {% endif %}
+        <p class="text-primary">Category : {{ event.audience_type|capfirst }}</p>
+        <p><strong>Seats Left:</strong> {{ event.total_seats }}</p>
+
+    </div>
+</div>
+
+
+
+<!-- TICKET SELECTION CARD -->
+<!-- TICKET SELECTION CARD -->
+<div class="ticket-container">
+
+    <div class="ticket-option">
+        <div>
+            <h6>Ticket Price</h6>
+            <p>
+                {% if event.booking_type == "free" %}
+                    Free
+                {% else %}
+                    ₹{{ event.ticket_price }}
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="qty-control">
+            <button type="button" class="qty-btn" id="decreaseBtn"
+                {% if event.total_seats == 0 %}disabled{% endif %}>
+                −
+            </button>
+
+            <span id="ticketQty">1</span>
+
+            <button type="button" class="qty-btn" id="increaseBtn"
+                {% if event.total_seats == 0 %}disabled{% endif %}>
+                +
+            </button>
+        </div>
+    </div>
+
+    {% if event.total_seats == 0 %}
+        <!-- SOLD OUT BUTTON -->
+        <button class="proceed-btn" disabled style="background:#999; cursor:not-allowed;">
+            Sold Out
+        </button>
+    {% else %}
+        <!-- PROCEED FORM -->
+      <form id="bookingForm" method="post" action="{% url 'app_1:ticket_selection' event.id %}">
+    {% csrf_token %}
+    <input type="hidden" name="quantity" id="qtyInput" value="1">
+
+    <button type="button" id="proceedBtn" class="proceed-btn">
+        {% if event.booking_type == "free" %}Register{% else %}Proceed{% endif %}
+    </button>
+</form>
+    {% endif %}
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer class="footer-section py-5">
+    <div class="container">
+        <div class="row">
+
+            <!-- Brand -->
+            <div class="col-md-4 mb-4">
+                <h3 class="footer-logo">Eventora</h3>
+                <p class="footer-text">
+                    Connecting communities through amazing local events
+                </p>
+            </div>
+
+            <!-- Platform -->
+            <div class="col-md-4 mb-4">
+                <h6 class="footer-title">Platform</h6>
+                <ul class="footer-links">
+                    <li><a href="#">Browse Events</a></li>
+                    <li><a href="#">Create Event</a></li>
+                    <li><a href="#">How it works</a></li>
+                    <li><a href="#">Pricing</a></li>
+                    <li><a href="#">Mobile App</a></li>
+                </ul>
+            </div>
+
+            <!-- Resources -->
+            <div class="col-md-4 mb-4">
+                <h6 class="footer-title">Resources</h6>
+                <ul class="footer-links">
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Community</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">API Docs</a></li>
+                    <li><a href="#">Event Guidelines</a></li>
+                </ul>
+            </div>
+
+        </div>
+
+        <hr class="footer-divider">
+
+        <div class="text-center footer-bottom">
+            © 2025 Eventora. All rights reserved
+        </div>
+    </div>
+</footer>
+
+
+
+<script>
+    const isAuthenticated = {{ request.user.is_authenticated|yesno:"true,false" }};
+</script>
+
+
+<!-- STUDENT ONLY MODAL -->
+<div id="studentModal" style="display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.4);
+    z-index:9999;
+    align-items:center;
+    justify-content:center;">
+    <div style="
+        background:#fff;
+        padding:25px 30px;
+        border-radius:14px;
+        text-align:center;
+        width:320px;
+        box-shadow:0 8px 25px rgba(0,0,0,0.2);">
+        <p style="font-weight:600;margin-bottom:20px;">
+            This event is only for students
+        </p>
+        <button id="modalOkBtn"
+            style="
+            background:#4b49ac;
+            color:#fff;
+            border:none;
+            padding:10px 30px;
+            border-radius:10px;">
+            OK
+        </button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. DATA FROM DJANGO
+    const maxSeats = {{ event.total_seats|default:0 }};
+    const audienceType = "{{ event.audience_type|lower }}".trim();
+    let qty = 1;
+
+    // 2. ELEMENT SELECTORS
+    const qtySpan = document.getElementById("ticketQty");
+    const qtyInput = document.getElementById("qtyInput");
+    const increaseBtn = document.getElementById("increaseBtn");
+    const decreaseBtn = document.getElementById("decreaseBtn");
+    const proceedBtn = document.getElementById("proceedBtn");
+    const studentModal = document.getElementById("studentModal");
+    const modalOkBtn = document.getElementById("modalOkBtn");
+    const bookingForm = document.getElementById("bookingForm");
+
+    // 3. QUANTITY LOGIC (Fixed)
+    if (maxSeats > 0) {
+        increaseBtn.addEventListener("click", function () {
+            if (qty < maxSeats) {
+                qty++;
+                qtySpan.innerText = qty;
+                qtyInput.value = qty;
+            } else {
+                alert("Only " + maxSeats + " seats available");
+            }
+        });
+
+        decreaseBtn.addEventListener("click", function () {
+            if (qty > 1) {
+                qty--;
+                qtySpan.innerText = qty;
+                qtyInput.value = qty;
+            }
+        });
+    }
+
+    // 4. PROCEED & MODAL LOGIC
+    if (proceedBtn) {
+        proceedBtn.addEventListener("click", function(e) {
+            // Check if it's a student event
+            if (audienceType === "college students") {
+                studentModal.style.display = "flex";
+            } else {
+                // Submit immediately for public events
+                bookingForm.submit();
+            }
+        });
+    }
+
+    // 5. MODAL OK BUTTON LOGIC
+    if (modalOkBtn) {
+        modalOkBtn.addEventListener("click", function() {
+            studentModal.style.display = "none";
+            bookingForm.submit();
+        });
+    }
+});
+
+
+
+</script>
+
+
+</body>
+</html>

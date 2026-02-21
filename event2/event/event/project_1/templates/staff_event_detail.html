@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ event_det.title }}</title>
+
+       <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.js"></script>
+
+
+    <style>
+        .event-image {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+        }
+
+        .detail-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 14px;
+            padding: 25px;
+            background: #fff;
+        }
+
+        .detail-line {
+            border-bottom: 1px solid #ccc;
+            margin: 20px 0;
+        }
+
+
+
+        .like-section {
+            font-size: 18px;
+            color: #108a1a;
+            margin-top: 10px;
+        }
+
+        .like-section i {
+            color: #0aad0a;
+            margin-right: 6px;
+        }
+
+        .category-pill {
+        border: 1px solid #4947A5;
+        color: #4947A5;
+        padding: 4px 14px;
+        border-radius: 10px;
+        background: white;
+        margin-right: 10px;
+}
+
+
+
+    </style>
+
+
+</head>
+
+<body class="bg-white">
+
+<nav class="navbar navbar-expand-lg bg-white shadow-sm px-4">
+
+    <a class="navbar-brand fw-bold me-4" href="#"></a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+
+
+        <ul class="navbar-nav me-auto align-items-center gap-3">
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center " href="{% url 'app_1:staff_dashboard' %}">
+                    <img src="/static/dashboard_icon.png" width="27" height="27" class="me-2">Dashboard
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center fw-semibold" href="{% url 'app_1:host_events_page' %}">
+                    <img src="/static/event_icongrey.png" width="27" height="27" class="me-2"> Events
+                </a>
+            </li>
+
+
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center" href="{% url 'app_1:host_calendar_page' %}">
+                    <img src="/static/uil_calender.png" width="27" height="27" class="me-2"> Calendar</a>
+            </li>
+
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center fw-semibold" href="{% url 'app_1:host_revenue_page' %}">
+                    <img src="/static/revenue_icon.png" width="27" height="27" class="me-2"> Revenue</a>
+            </li>
+
+        </ul>
+
+
+<!--        <form class="d-flex me-4" style="width: 250px;">-->
+<!--            <input class="form-control rounded-pill" type="search"  name="q" placeholder="Search">-->
+<!--        </form>-->
+
+        <div class="d-flex align-items-center gap-3">
+
+
+            <a href="{% url 'app_1:host_settings' %}">
+                <img src="/static/settings_grey.png" width="28.97" height="30.22">
+            </a>
+
+
+
+
+<!--            <a>-->
+<!--            <img src="/static/bell_icon.png" width="28.97" height="30.22">-->
+<!--            </a>-->
+
+
+            <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Host</a></li>
+                            <li><p class="m-2  text-secondary">{{user.email}}</li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'app_1:logout_view' %}">Logout</a></li>
+                        </ul>
+            </div>
+
+        </div>
+
+    </div>
+</nav>
+
+
+
+<div class="container py-5">
+
+    <!-- Event Title -->
+    <h3 class="fw-bold mb-4">{{ event_det.title }}</h3>
+
+    <div class="row g-5">
+
+
+
+        <!-- LEFT: Event Image -->
+
+        <div class="col-lg-7">
+    <img src="{{ event_det.image.url }}"
+         class="event-image shadow-sm"
+         alt="Event Image">
+
+</div>
+
+
+
+
+        <!-- RIGHT: Details Card -->
+        <div class="col-lg-5">
+            <div class="detail-card shadow-sm">
+
+                <!-- Date -->
+                <div class="d-flex align-items-center mb-3">
+                    <img src="/static/uil_calender.png" width="42" height="42" class="me-1">
+                    <div>
+                        <strong>{{ event_det.date|date:"D d M Y" }}</strong>
+                        {% if event_det.display_end_date and event_det.display_end_date != event_det.date %}
+                            - <strong>{{ event_det.display_end_date|date:"D d M Y" }}</strong>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Time -->
+                <div class="d-flex align-items-center mb-3">
+                    <img src="/static/clockicon.png" width="42" height="42"  class="me-1">
+                    <div>{{ event_det.start_time|time:"h:i A" }}</div>
+                </div>
+
+                <!-- Duration -->
+                <div class="d-flex align-items-center mb-3">
+                    <img src="/static/durationicon.png" width="42" height="42"   class="me-1">
+                    <div>{{ event_det.duration }} hours</div>
+                </div>
+
+                <!-- Audience -->
+                <div class="d-flex align-items-center mb-3">
+                    <img src="/static/audienceicon.png" width="42" height="42" class="me-1">
+                    <div>{{ event_det.audience_type }}</div>
+                </div>
+
+                <!-- Venue -->
+                <div class="d-flex align-items-start mb-3">
+                    <img src="/static/hosticon.png" width="42" height="42" class="me-1">
+                    <div class="mt-2">{{ event_det.venue }}</div>
+                </div>
+
+
+                <div class="d-flex align-items-start mb-3">
+                    <img src="/static/locationicon.png" width="42" height="42" class="me-1">
+                    <div class="mt-2">{{ event_det.location }}</div>
+                </div>
+
+                <div class="detail-line"></div>
+
+
+
+                {% if event_det.booking_type == 'ticket' %}
+                <!-- Price -->
+                <h5 class="fw-bold">₹{{ event_det.ticket_price }}</h5>
+                <!-- Availability -->
+                <p class="text-success fw-semibold">
+                    Booking Available : {{ event_det.total_seats }}/{{event_det.initial_seats}}
+                </p>
+            {% endif %}
+
+
+            </div>
+        </div>
+    </div>
+
+
+
+<!--<div class="mt-4 pt-2 d-flex align-items-center" style="gap:30px">-->
+
+<!--    &lt;!&ndash; LEFT: Single Category &ndash;&gt;-->
+<!--    <div>-->
+<!--        <span class="category-pill">{{ event_det.category.name }}</span>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; RIGHT: Likes &ndash;&gt;-->
+<!--    <div class="d-flex align-items-center">-->
+<!--        <img src="/static/thumbs_up.png" width="38" height="35" class="me-2">-->
+<!--        <span class="fw-semibold text-success">{{ event_det.interested_count }} are interested</span>-->
+<!--    </div>-->
+
+<!--</div>-->
+
+
+
+
+    <!-- About the event -->
+<div class="mt-5">
+    <h4 class="fw-bold mb-3">About the event</h4>
+    <p class="text-secondary" style="line-height: 1.7;">
+        {{ event_det.description|linebreaks }}
+    </p>
+</div>
+
+
+</div>
+
+
+</body>
+</html>

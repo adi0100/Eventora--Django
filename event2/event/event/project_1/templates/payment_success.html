@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Success | Eventora</title>
+
+
+      <style>
+          /* Reset */
+
+
+          
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  /* font-family: "Poppins", sans-serif; */
+}
+
+/* Body */
+body {
+  background: #f9f6f6;
+  min-height: 100vh;
+  font-family: 'Poppins', sans-serif;
+}
+
+
+
+.logo {
+  font-size: 28px;
+  font-weight: 900;
+}
+
+/* Success Container */
+.success-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 80px;
+}
+
+/* Check Icon */
+/* .check-circle {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 3px solid #2ecc71;
+  color: #2ecc71;
+  font-size: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 15px;
+} */
+
+/* Title */
+.success-container h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 30px;
+}
+
+/* Details Card */
+.details-card {
+  background: #ffffff;
+  width: 320px;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  margin-bottom: 25px;
+}
+
+.details-card .row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.details-card .row:last-child {
+  margin-bottom: 0;
+}
+
+/* Button */
+.home-btn {
+  display: inline-block;
+  background: #4947a5;
+  color: #ffffff;
+  text-decoration: none;
+  padding: 12px 40px;
+  border-radius: 10px;
+  font-size: 14px;
+  transition: background 0.3s ease;
+}
+
+.home-btn:hover {
+  background: #8c85d4;
+}
+
+/* main footer */
+
+.footer {
+  background: rgb(87, 87, 87);
+  color: #fff;
+  padding: 60px 80px 30px;
+  margin-top: 100px;
+  /* margin-left: -50px; */
+  /* margin-right: -50px; */
+}
+
+.footer-container {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1.5fr;
+  gap: 40px;
+}
+
+.footer-col h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.footer-2-input input::-webkit-input-placeholder {
+  color: #ffffff;
+}
+
+.footer-2-input input:-ms-input-placeholder {
+  color: #ffffff;
+}
+
+.brand h2 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.brand p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #d1d1d1;
+  max-width: 260px;
+}
+
+.footer-col ul {
+  list-style: none;
+}
+
+.footer-col ul li {
+  margin-bottom: 10px;
+}
+
+.footer-col ul li a {
+  text-decoration: none;
+  color: #d1d1d1;
+  font-size: 14px;
+  transition: color 0.3s ease;
+}
+
+.footer-col ul li a:hover {
+  color: #ffffff;
+}
+
+.newsletter-text {
+  font-size: 14px;
+  color: #d1d1d1;
+  margin-bottom: 12px;
+}
+
+.newsletter {
+  display: flex;
+  width: 100%;
+  max-width: 280px;
+}
+
+.newsletter input {
+  flex: 1;
+  padding: 10px 12px;
+  border: none;
+  outline: none;
+  font-size: 14px;
+}
+
+.newsletter button {
+  width: 45px;
+  background: #4b4bcf;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.newsletter button:hover {
+  background: #3b3bb2;
+}
+
+.footer-bottom {
+  margin-top: 50px;
+  text-align: center;
+}
+
+.footer-bottom span {
+  display: block;
+  height: 1px;
+  background: #fff;
+  margin-bottom: 15px;
+}
+
+.footer-bottom p {
+  font-size: 13px;
+  color: #ccc;
+}
+
+
+        .header-container { /* width: 1440px; */ /* height: 122px; */ margin-bottom: 30px; width: 100%; background-color: #303131; padding: 12px 40px; box-sizing: border-box; } 
+        /* Navbar */
+         .header-navbar { display: flex; align-items: center; justify-content: space-between; margin: 0 auto; gap: 10px; /* max-width: 1400px; */ } 
+         /* Logo */ 
+         .header-logo { font-size: 48px; font-weight: 400; color: #ffffff; cursor: pointer; font-family: 'Kavoon', cursive; } 
+         /* Location Wrapper */ 
+         .nav-location { margin-left: 6px; color: #e5e7eb; font-size: 20px; font-weight: 500; cursor: pointer; } 
+         /* Group location icon + text */ .header-navbar > svg { margin-left: 20px; cursor: pointer; } 
+         /* Nav Links */ 
+         .nav-links { display: flex; gap: 28px; margin-left: auto; margin-right: 30px; }
+          .nav-links p { margin: 0; color: #e5e7eb; font-size: 20px; font-weight: 400; cursor: pointer; transition: color 0.3s ease; font-family: inter; } 
+          /* .nav-links p:hover { color: #38bdf8; } */ /* Sign Up Button */ 
+          .header-signup { display: flex; align-items: center; } 
+          .signup-button { padding: 8px 18px; /* background: linear-gradient(135deg, #38bdf8, #2563eb); */
+             background-color: #4947A5; color: #ffffff; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; } 
+             .signup-button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4); } 
+             /* Responsive */ @media (max-width: 768px) 
+             { .header-container { padding: 12px 20px; } 
+             .nav-links { display: none; } .nav-location { display: none; } } 
+             .nav-links a { color: #e5e7eb; font-size: 20px; font-weight: 400; text-decoration: none; cursor: pointer; font-family: inter; transition: color 0.3s ease; } 
+             .nav-links a:hover { color: #6b63ff; } .footer-section { background: #363030C2; color: #d1d1d1; margin-top: 40px; } 
+a {
+  text-decoration: none;
+}
+
+/* ============================= */
+/* TABLET (max-width: 992px) */
+/* ============================= */
+@media (max-width: 992px) {
+  /* Header */
+  .header {
+    padding-left: 30px;
+    height: 70px;
+  }
+
+  .logo {
+    font-size: 24px;
+  }
+
+  /* Success section */
+  .success-container {
+    margin-top: 60px;
+    padding: 0 20px;
+  }
+
+  .details-card {
+    width: 100%;
+    max-width: 360px;
+  }
+
+  /* Footer */
+  .footer {
+    padding: 50px 40px 25px;
+  }
+
+  .footer-container {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+  }
+}
+
+/* ============================= */
+/* MOBILE (max-width: 576px) */
+/* ============================= */
+@media (max-width: 576px) {
+  /* Header */
+  .header {
+    padding-left: 20px;
+    height: 65px;
+  }
+
+  .logo {
+    font-size: 22px;
+  }
+
+  /* Success section */
+  .success-container {
+    margin-top: 40px;
+    text-align: center;
+  }
+
+  .success-container h2 {
+    font-size: 18px;
+    margin-bottom: 20px;
+  }
+
+  .details-card {
+    width: 100%;
+    max-width: 100%;
+    padding: 18px;
+  }
+
+  .details-card .row {
+    font-size: 13px;
+  }
+
+  .home-btn {
+    padding: 10px 30px;
+    font-size: 13px;
+  }
+
+  /* Footer */
+  .footer {
+    padding: 40px 20px 20px;
+    margin-top: 60px;
+  }
+
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .brand p {
+    max-width: 100%;
+  }
+
+  .newsletter {
+    max-width: 100%;
+  }
+
+  .footer-bottom {
+    margin-top: 35px;
+  }
+
+  .footer-bottom p {
+    font-size: 12px;
+  }
+}
+
+      </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <div class="header-container">
+    <div class="header-navbar">
+    <!-- Logo -->
+        <a href="{% url 'app_1:user_dashboard' %}" class="header-logo text-decoration-none">
+    Eventora
+</a>
+
+    <!-- Location Icon -->
+        <i class="fa-solid fa-location-dot location-icon"></i>
+    <!-- Location Text -->
+        <div class="nav-location">Kochi</div>
+    <!-- Nav Links -->
+        <div class="nav-links">
+    <a href="#footer">About Us</a>
+    <a href="#footer">Contact Us</a>
+</div>
+
+    <!-- Button -->
+    {% if user.is_authenticated %} <div class="d-flex align-items-center gap-3">
+    <!-- <span class="text-white small">Hi, {{ user.username }}</span>-->
+    <a href="{% url 'app_1:logout_view' %}" class="signup-button text-decoration-none"> Logout </a> </div>
+    {% else %}
+    <button class="signup-button" onclick="openAuthModal()"> Login / Sign Up </button>
+    {% endif %}
+    <!-- {% if user.is_authenticated and not user.is_staff %}--> <!-- {% if not has_pending_request %}--> <!-- <form action="{% url 'app_1:request_staff' %}" method="POST" class="d-inline">--> <!-- {% csrf_token %}-->
+    <!-- <button type="submit" class="btn btn-outline-warning btn-sm fw-bold px-3 rounded-pill">-->
+    <!-- Request for Host Access--> <!-- </button>--> <!-- </form>--> <!-- {% else %}-->
+    <!-- <span class="badge rounded-pill bg-light text-dark border px-3 py-2">-->
+    <!-- ⏳ Request Pending Approval--> <!-- </span>--> <!-- {% endif %}--> <!--{% endif %}-->
+</div>
+</div>
+
+    <!-- Main Content -->
+    <div class="success-container">
+      <div class="check-circle">
+        <img src="../assets/img/payment/iconoir_circle.png" alt="">
+      </div>
+
+      <h2>Payment successfull!</h2>
+
+        <div class="details-card">
+<div class="row">
+    <span>Amount paid</span>
+    <span>₹{{ amount }}</span>
+</div>
+
+<div class="row">
+    <span>Date & Time</span>
+    <span>{{ date_time|date:"F d, Y • h:i A" }}</span>
+</div>
+
+<div class="row">
+    <span>Reference Number</span>
+    <span>{{ reference }}</span>
+</div>
+        </div>
+
+
+      <a href="{% url 'app_1:user_dashboard' %}" class="home-btn">Return To Homepage</a>
+    </div>
+
+     <footer class="footer">
+      <div class="footer-container">
+        <!-- Brand -->
+        <div class="footer-col brand">
+          <h2>Eventora</h2>
+          <p>Connecting communities through amazing local events</p>
+        </div>
+
+        <!-- Platform -->
+        <div class="footer-col">
+          <h3>Platform</h3>
+          <ul>
+            <li><a href="#">Browse Events</a></li>
+            <li><a href="#">Create Event</a></li>
+            <li><a href="#">How it works</a></li>
+            <li><a href="#">Pricing</a></li>
+            <li><a href="#">Mobile App</a></li>
+          </ul>
+        </div>
+
+        <!-- Resources -->
+        <div class="footer-col">
+          <h3>Resources</h3>
+          <ul>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Community</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">API Docs</a></li>
+            <li><a href="#">Event Guidelines</a></li>
+          </ul>
+        </div>
+
+        <!-- Newsletter -->
+        <div class="footer-col">
+          <h3>Stay Updated</h3>
+          <p class="newsletter-text">Get weekly event recommendations</p>
+
+          <div class="newsletter">
+            <input type="email" placeholder="Enter your email" />
+            <button>→</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span></span>
+        <p>© 2025 Eventora. All rights reserved</p>
+      </div>
+    </footer>
+
+  </body>
+</html>

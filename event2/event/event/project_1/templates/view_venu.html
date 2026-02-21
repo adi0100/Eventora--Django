@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>view_venu</title>
+</head>
+<body>
+<h2>View venus</h2>
+{% for i in venu %}
+<ul>
+
+<li>{{ i.name }}</li>
+<li>{{ i.address }}</li>
+<li>{{ i.capacity }}</li>
+
+</ul>
+{% endfor %}
+
+</body>
+</html>

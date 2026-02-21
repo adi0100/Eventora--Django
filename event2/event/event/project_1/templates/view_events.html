@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>view_events</title>
+</head>
+<body>
+
+<h1>All events </h1>
+{% for i in events %}
+
+<ul>
+<li>{{ i.title }}</li>
+<li>{{ i.description }}</li>
+<li>{{ i.category }}</li>
+<li>{{ i.venue }}</li>
+<li>{{ i.date }}</li>
+<li>{{ i.start_time }}</li>
+<li>{{ i.end_time }}</li>
+<li><img src="{{ i.image.url }}" width="50px" height="50px"></li>
+<li>{{ i.total_seats }}</li>
+<!--<li>{{ i.available_seats }}</li>-->
+</ul>
+
+{% endfor %}
+
+</body>
+</html>

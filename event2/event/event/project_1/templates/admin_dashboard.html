@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+    <title>admin_dashboard</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+
+
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-indigo: #4F46E5;
+            --soft-indigo: #A5B4FC;
+            --brand-orange: #EA580C;
+            --bg-gray: #F8F9FA;
+        }
+
+        body {
+            background-color: var(--bg-gray);
+            font-family: 'Public Sans', sans-serif;
+            color: #1F2937;
+        }
+
+        /* Top Nav Styling */
+        .navbar-custom {
+            background: white;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .nav-link-custom {
+            color: #9CA3AF;
+            font-weight: 500;
+            padding-bottom: 5px;
+            text-decoration: none;
+            margin-right: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .nav-link-custom.active {
+            color: var(--brand-orange);
+            border-bottom: 2px solid var(--brand-orange);
+        }
+
+        /* Card Styling */
+        .dashboard-card {
+            background: white;
+            border: none;
+            border-radius: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            height: 100%;
+        }
+
+        /* Revenue Chart Toggle Buttons */
+        .btn-toggle-group .btn {
+            border: none;
+            background: #F3F4F6;
+            color: #6B7280;
+            padding: 8px 25px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .btn-toggle-group .btn.active {
+            background: var(--primary-indigo);
+            color: white;
+        }
+
+        /* Request Items */
+        .request-item {
+            background: #F9FAFB;
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+        }
+
+        .btn-view {
+            background: var(--primary-indigo);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 4px 15px;
+            font-size: 0.75rem;
+        }
+
+        /* Table Styling */
+        .table-custom tr {
+            border-bottom: 1px solid #F3F4F6;
+        }
+
+        .table-custom td {
+            padding: 1rem 0;
+            vertical-align: middle;
+            font-size: 0.85rem;
+        }
+
+        .event-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .search-input {
+            background: #F3F4F6;
+            border: none;
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-size: 0.85rem;
+        }
+
+
+        /* NAV LINK HOVER */
+.navbar .nav-link {
+    transition: all 0.25s ease;
+    border-radius: 8px;
+}
+
+.navbar .nav-link:hover {
+    background-color: rgba(234, 88, 12, 0.08); /* soft orange */
+    color: #EA580C !important;
+}
+
+/* ICON IMAGE HOVER */
+.navbar img {
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.navbar a:hover img {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 6px rgba(234, 88, 12, 0.6));
+}
+
+/* USER DROPDOWN HOVER */
+#userDropdown {
+    transition: color 0.25s ease;
+}
+
+#userDropdown:hover {
+    color: #4F46E5;
+}
+
+/* DROPDOWN ITEMS HOVER */
+.dropdown-menu .dropdown-item {
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-menu .dropdown-item:hover {
+    background-color: #EEF2FF;
+    color: #4F46E5;
+}
+
+    </style>
+
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg bg-white shadow-sm px-4">
+
+    <a class="navbar-brand fw-bold me-4" href="#"></a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+
+
+        <ul class="navbar-nav me-auto align-items-center gap-3">
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center text-danger" href="#">
+                    <img src="/static/dashboard_orange.png" width="27" height="27" class="me-2">Dashboard
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center fw-semibold " href="{% url 'app_1:event_list' %}">
+                    <img src="/static/event_icongrey.png" width="27" height="27" class="me-2"> Events
+                </a>
+            </li>
+
+
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center" href="{% url 'app_1:calender_page' %}">
+                    <img src="/static/uil_calender.png" width="27" height="27" class="me-2"> Calendar</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center" href="{% url 'app_1:revenue_page' %}">
+                    <img src="/static/revenue_icon.png" width="27" height="27" class="me-2"> Revenue</a>
+            </li>
+
+        </ul>
+
+
+<!--        <form class="d-flex me-4" style="width: 250px;">-->
+<!--            <input class="form-control rounded-pill" type="search"  name="q" placeholder="Search">-->
+<!--        </form>-->
+
+        <div class="d-flex align-items-center gap-3">
+
+              <a href="{% url 'app_1:settings' %}">
+                <img src="/static/settings_grey.png" width="28.97" height="30.22">
+            </a>
+
+            <a href="{% url 'app_1:notification_page' %}">
+            <img src="/static/bell_icon.png" width="28.97" height="30.22">
+            </a>
+
+
+                       <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Admin Panel</a></li>
+                            <li><p class="m-2  text-secondary">admintevent01@gmail.com</p></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'app_1:logout_view' %}">Logout</a></li>
+                        </ul>
+            </div>
+
+        </div>
+
+    </div>
+</nav>
+<!--<a href="{% url 'app_1:host_requests' %}">host_requests</a>-->
+
+
+
+
+
+
+    <div class="container-fluid p-4">
+        <div class="row g-4">
+
+            <div class="col-md-5">
+                <div class="dashboard-card text-center">
+                    <h6 class="text-secondary fw-normal">Total Revenue</h6>
+<!--                    <p class="text-muted small mb-4">Last 30 Days</p>-->
+
+                    <div class="d-flex justify-content-center gap-5 my-4">
+                        <div>
+                            <h3 class="fw-bold text-orange" style="color: #F59E0B;">₹ {{ this_month_revenue }}</h3>
+                                <small>
+                        {% if period == "week" %}This Week
+                        {% elif period == "month" %}This Month
+                        {% elif period == "year" %}This Year
+                        {% endif %}
+                    </small>
+
+                        </div>
+                        <div style="border-left: 1px solid #EEE;"></div>
+                        <div>
+                            <h3 class="fw-bold text-orange" style="color: #FBBF24;">₹ {{ last_month_revenue }}</h3>
+                            <span class="text-muted small">Last Month</span>
+                        </div>
+                    </div>
+<div class="btn-toggle-group mt-5">
+    <a href="?period=week"
+       class="btn {% if period == 'week' %}active{% endif %}">
+        Week
+    </a>
+    <a href="?period=month"
+       class="btn {% if period == 'month' %}active{% endif %}">
+        Month
+    </a>
+    <a href="?period=year"
+       class="btn {% if period == 'year' %}active{% endif %}">
+        Year
+    </a>
+</div>
+
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="dashboard-card">
+                    <h6 class="fw-bold mb-3">Events</h6>
+                    <div style="position: relative; height:150px; width:100%;">
+                        <canvas id="eventPieChart"></canvas>
+                    </div>
+                    <div class="mt-4">
+                        <div class="small mb-1"><span style="color:#4F46E5">●</span> Total Events: {{ total_events }}</div>
+                        <div class="small mb-1"><span style="color:#EA580C">●</span> Upcoming Events: {{ upcoming_count }}</div>
+                        <div class="small mb-1"><span style="color:#A5B4FC">●</span> Completed Events: {{ completed_count }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+         <div class="dashboard-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Requests</h6>
+        <a href="{% url 'app_1:host_requests' %}" class="text-primary small text-decoration-none fw-bold">View All</a>
+    </div>
+
+    {% for req in requests %}
+    <div class="request-item d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded shadow-sm">
+        <span class="text-muted small">
+            Request from "<strong>{{ req.user.username }}</strong>" to host "<strong>{{ req.latest_event_name }}</strong>".
+        </span>
+        <a href="{% url 'app_1:host_requests' %}" class="btn btn-primary btn-sm px-3" style="font-size: 0.7rem; border-radius: 8px;">View</a>
+    </div>
+    {% empty %}
+    <p class="text-muted text-center small py-3">No pending host requests.</p>
+    {% endfor %}
+</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <h6 class="fw-bold mb-4">Recent Sells </h6>
+                    <div class="d-flex justify-content-between small border-bottom pb-3 mb-3">
+                        <div class="text-danger">This Week<br><span class="fw-bold">{{ tickets_this_week }} Tickets</span></div>
+                        <div class="text-muted text-end">Previous Week<br><span class="fw-bold">{{ tickets_prev_week }} Tickets</span></div>
+                    </div>
+                    {% for sale in recent_sales %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="bg-light rounded-circle" style="width:32px; height:32px;"></div>
+                            <div>
+                                <div class="fw-bold small">{{ sale.user.username }}</div>
+                                <div class="text-muted" style="font-size: 0.7rem;">Event : {{ sale.event.title }}</div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="text-muted small">×{{ sale.quantity }}</span>
+                            <span class="fw-bold">₹{{ sale.total_amount }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="dashboard-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0">Upcoming Event List</h6>
+<a href="{% url 'app_1:events_upcoming' %}"
+   class="text-primary small text-decoration-none fw-bold">
+   View All
+</a>
+
+
+                    </div>
+                    <table class="table table-custom table-borderless">
+                        <tbody>
+                            {% for event in upcoming_events %}
+                            <tr>
+                                <td class="d-flex align-items-center gap-3">
+
+                                    {% if event.image %}
+    <img src="{{ event.image.url }}" class="event-icon">
+{% else %}
+    <img src="{% static 'default_event.png' %}" class="event-icon">
+{% endif %}
+
+                                    <div>
+                                        <div class="fw-bold">{{ event.title }}</div>
+                                        <div class="text-muted small">-{{ event.category.name }}</div>
+                                    </div>
+                                </td>
+                                <td class="text-muted"><span class="me-2">📍</span>{{ event.venue }}, {{ event.location }}</td>
+                                <td class="text-muted">
+                                    <span class="me-2">📅</span>{{ event.date|date:"d F Y" }}
+                                    {% if event.display_end_date and event.display_end_date != event.date %}
+                                        - {{ event.display_end_date|date:"d F Y" }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'app_1:event_detail' event.id %}">
+    <button class="btn-view">View</button>
+</a>
+
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const ctx = document.getElementById('eventPieChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                datasets: [{
+                    data: [{{ total_events }}, {{ upcoming_count }}, {{ completed_count }}],
+                    backgroundColor: ['#4F46E5', '#EA580C', '#A5B4FC'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+    </script>
+
+</body>
+</html>
