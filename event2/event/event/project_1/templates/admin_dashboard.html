@@ -263,26 +263,25 @@
 
             <div class="col-md-5">
                 <div class="dashboard-card text-center">
-                    <h6 class="text-secondary fw-normal">Total Revenue</h6>
+                    <h6 class="text-secondary fw-normal">Platform Growth</h6>
 <!--                    <p class="text-muted small mb-4">Last 30 Days</p>-->
 
                     <div class="d-flex justify-content-center gap-5 my-4">
                         <div>
-                            <h3 class="fw-bold text-orange" style="color: #F59E0B;">₹ {{ this_month_revenue }}</h3>
-                                <small>
-                        {% if period == "week" %}This Week
-                        {% elif period == "month" %}This Month
-                        {% elif period == "year" %}This Year
-                        {% endif %}
-                    </small>
+                            <h3 class="fw-bold text-orange" style="color: #F59E0B;">{{ new_users_current }}</h3>
+                                <small>New Users ({{ label }})</small>
 
                         </div>
                         <div style="border-left: 1px solid #EEE;"></div>
                         <div>
-                            <h3 class="fw-bold text-orange" style="color: #FBBF24;">₹ {{ last_month_revenue }}</h3>
-                            <span class="text-muted small">Last Month</span>
+                            <h3 class="fw-bold text-orange" style="color: #FBBF24;">{{ new_users_previous }}</h3>
+                            <span class="text-muted small">New Users ({{ previous_label }})</span>
                         </div>
                     </div>
+<div class="d-flex justify-content-around mt-2 small">
+    <div>Events Scheduled: <span class="fw-bold">{{ events_scheduled_current }}</span></div>
+    <div>Registrations: <span class="fw-bold">{{ registrations_current }}</span></div>
+</div>
 <div class="btn-toggle-group mt-5">
     <a href="?period=week"
        class="btn {% if period == 'week' %}active{% endif %}">
@@ -337,10 +336,10 @@
 
             <div class="col-md-4">
                 <div class="dashboard-card">
-                    <h6 class="fw-bold mb-4">Recent Sells </h6>
+                    <h6 class="fw-bold mb-4">Recent Registrations</h6>
                     <div class="d-flex justify-content-between small border-bottom pb-3 mb-3">
-                        <div class="text-danger">This Week<br><span class="fw-bold">{{ tickets_this_week }} Tickets</span></div>
-                        <div class="text-muted text-end">Previous Week<br><span class="fw-bold">{{ tickets_prev_week }} Tickets</span></div>
+                        <div class="text-danger">{{ label }}<br><span class="fw-bold">{{ registrations_current }} Registrations</span></div>
+                        <div class="text-muted text-end">{{ previous_label }}<br><span class="fw-bold">{{ registrations_previous }} Registrations</span></div>
                     </div>
                     {% for sale in recent_sales %}
                     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -434,3 +433,5 @@
 
 </body>
 </html>
+
+

@@ -1,7 +1,7 @@
 from django.shortcuts import render,redirect,get_object_or_404
 from django.http import HttpResponse
 from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth import authenticate, login,logout
+from django.contrib.auth import authenticate, login,logout, get_user_model
 from .forms import EventForm,EventCategoryForm,CustomUserCreationForm
 from .models import StaffRequest,Event,EventCategory,Booking,SearchHistory,Notification
 from django.contrib import messages
@@ -113,84 +113,87 @@ def logout_view(request):
 
 def admin_dashboard(request):
     now = timezone.now()
-    start_of_month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    # 🔹 GET PERIOD FROM BUTTON
     period = request.GET.get("period", "week")
 
-    # 🔹 DYNAMIC DATE RANGE
     if period == "week":
         start_date = now - timedelta(days=7)
+        prev_start_date = start_date - timedelta(days=7)
         label = "Last 7 Days"
-
+        previous_label = "Previous 7 Days"
     elif period == "month":
-        start_date = now.replace(day=1)
+        start_date = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        prev_month_end = start_date - timedelta(days=1)
+        prev_start_date = prev_month_end.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         label = "This Month"
-
+        previous_label = "Last Month"
     elif period == "year":
-        start_date = now.replace(month=1, day=1)
+        start_date = now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
+        prev_start_date = start_date.replace(year=start_date.year - 1)
         label = "This Year"
-
+        previous_label = "Last Year"
     else:
         start_date = now - timedelta(days=7)
+        prev_start_date = start_date - timedelta(days=7)
         label = "Last 7 Days"
-   
+        previous_label = "Previous 7 Days"
 
-    selected_revenue = Booking.objects.filter(
-        created_at__gte=start_date
-    ).aggregate(total=Sum("total_amount"))["total"] or 0
-   
+    User = get_user_model()
 
-    start_of_month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    last_month_end = start_of_month - timedelta(days=1)
-    last_month_start = last_month_end.replace(day=1)
-    last_month_revenue = Booking.objects.filter(
-        created_at__range=(last_month_start, last_month_end)
-    ).aggregate(total=Sum('total_amount'))['total'] or 0
+    new_users_current = User.objects.filter(
+        date_joined__gte=start_date,
+        date_joined__lt=now,
+        is_superuser=False
+    ).count()
+    new_users_previous = User.objects.filter(
+        date_joined__gte=prev_start_date,
+        date_joined__lt=start_date,
+        is_superuser=False
+    ).count()
 
-    # 2. Events Pie Chart Logic
+    # Event model has no created timestamp; use event date as a lightweight activity metric.
+    events_scheduled_current = Event.objects.filter(
+        date__gte=start_date.date(),
+        date__lt=now.date()
+    ).count()
+    events_scheduled_previous = Event.objects.filter(
+        date__gte=prev_start_date.date(),
+        date__lt=start_date.date()
+    ).count()
+
+    registrations_current = Booking.objects.filter(
+        created_at__gte=start_date,
+        created_at__lt=now
+    ).count()
+    registrations_previous = Booking.objects.filter(
+        created_at__gte=prev_start_date,
+        created_at__lt=start_date
+    ).count()
+
     total_events = Event.objects.count()
     upcoming_count = Event.objects.filter(date__gte=now.date()).count()
     completed_count = Event.objects.filter(date__lt=now.date()).count()
 
-    # 3. Recent Sells (Tickets Sold Comparison)
-    one_week_ago = now - timedelta(days=7)
-    two_weeks_ago = now - timedelta(days=14)
-
-    tickets_this_week = Booking.objects.filter(
-        created_at__gte=one_week_ago
-    ).aggregate(total=Sum('quantity'))['total'] or 0
-
-    tickets_prev_week = Booking.objects.filter(
-        created_at__range=(two_weeks_ago, one_week_ago)
-    ).aggregate(total=Sum('quantity'))['total'] or 0
-
     recent_sales_list = Booking.objects.select_related('user', 'event').order_by('-created_at')[:3]
-
-    # 4. Upcoming Event List
     upcoming_events = Event.objects.filter(date__gte=now.date()).order_by('date')[:4]
-
-    # 5. Staff Requests (Matching your StaffRequest model)
-    # Note: Using .select_related('user') for efficiency
     pending_requests = StaffRequest.objects.filter(status='pending').select_related('user')[:4]
 
-
-    # Attach the latest event name to each request for the dashboard display
     for req in pending_requests:
-        # Get the latest event created by this user
         latest_event = Event.objects.filter(organizer=req.user).order_by('-id').first()
         req.latest_event_name = latest_event.title if latest_event else "New Host"
+
     context = {
-        # 'this_month_revenue': this_month_revenue,
-        'this_month_revenue': selected_revenue,
+        'new_users_current': new_users_current,
+        'new_users_previous': new_users_previous,
+        'events_scheduled_current': events_scheduled_current,
+        'events_scheduled_previous': events_scheduled_previous,
+        'registrations_current': registrations_current,
+        'registrations_previous': registrations_previous,
         'period': period,
         'label': label,
-
-        'last_month_revenue': last_month_revenue,
+        'previous_label': previous_label,
         'total_events': total_events,
         'upcoming_count': upcoming_count,
         'completed_count': completed_count,
-        'tickets_this_week': tickets_this_week,
-        'tickets_prev_week': tickets_prev_week,
         'recent_sales': recent_sales_list,
         'upcoming_events': upcoming_events,
         'requests': pending_requests,
@@ -1550,3 +1553,4 @@ def search_based_suggestions(request):
 
 
 #check for git
+
